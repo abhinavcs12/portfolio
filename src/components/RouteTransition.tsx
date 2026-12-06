@@ -13,7 +13,10 @@ const ROUTE_MESSAGES: Record<string, string> = {
 export function RouteTransition({ children }: { children: ReactNode }) {
   const location = useLocation();
   const message =
-    ROUTE_MESSAGES[location.pathname] ?? "Abhinav · Portfolio";
+    ROUTE_MESSAGES[location.pathname] ??
+    (location.pathname.startsWith("/projects/")
+      ? "Case Study · Project Story"
+      : "Abhinav · Portfolio");
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });

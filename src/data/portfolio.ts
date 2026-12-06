@@ -1,5 +1,9 @@
 export interface ProjectItem {
-  id: "dealer360" | "vehicle-threat-detection" | "autonomous-driving" | "bio-acoustic-emotion";
+  id:
+    | "dealer360"
+    | "vehicle-threat-detection"
+    | "autonomous-driving"
+    | "bio-acoustic-emotion";
   number: string;
   title: string;
   subtitle: string;
@@ -7,6 +11,12 @@ export interface ProjectItem {
   highlights: string[];
   stack: string[];
   featured?: boolean;
+  story: {
+    origin: string;
+    need: string;
+    architecture: string[];
+    impact: string;
+  };
 }
 
 export interface ExperienceItem {
@@ -52,38 +62,38 @@ export const PROFILE = {
   },
 };
 
-export const DEALER360_WALKTHROUGH: WalkthroughStep[] = [
+export const SCALABLE_AI_WALKTHROUGH: WalkthroughStep[] = [
   {
     id: 0,
-    label: "01 / Entry & Gateway",
-    title: "From conversational question to structured intent.",
+    label: "01 / API & Multi-Modal Entry",
+    title: "Clean service boundaries before inference.",
     description:
-      "Dealership teams ask business questions in plain language. Requests enter through a FastAPI gateway that handles authentication, rate limiting, and session context before touching any downstream AI service.",
-    layerTag: "Edge & API",
+      "Whether handling text queries, tool-calling agents, or video/audio streams, requests enter through typed FastAPI gateways with authentication, rate limiting, and schema validation.",
+    layerTag: "Gateway & Routing",
   },
   {
     id: 1,
-    label: "02 / Retrieval & Cache",
-    title: "Semantic context before generation.",
+    label: "02 / Retrieval, Memory & Caching",
+    title: "Ground the model and cut redundant latency.",
     description:
-      "A Redis fast-path checks for recent identical queries. On a miss, LangChain routes the request and Qdrant retrieves the exact business metric definitions and schema context needed to ground the model.",
-    layerTag: "Orchestration & Cache",
+      "Redis handles fast-path caching for repeated workloads while vector stores (Qdrant) and structured indexes retrieve only the exact context needed—keeping token usage and p95 latency predictable.",
+    layerTag: "Context & Performance",
   },
   {
     id: 2,
-    label: "03 / LLM & Guardrails",
-    title: "Generated queries, explicitly validated.",
+    label: "03 / Agents, Guardrails & Evals",
+    title: "Explicit validation and continuous eval harnesses.",
     description:
-      "AWS Bedrock translates the grounded context into Elasticsearch DSL. Before execution, an explicit validation layer and role-based access control ensure users only query data their role permits.",
-    layerTag: "LLM & Guardrails",
+      "Model outputs are never trusted blindly. Structured outputs pass through deterministic AST/schema checks, role-based access control, and offline eval harnesses measuring accuracy, hallucination rate, and cost per request.",
+    layerTag: "Evals & Guardrails",
   },
   {
     id: 3,
-    label: "04 / Analytics & ETL",
-    title: "Reliable data pipelines underneath.",
+    label: "04 / Data Pipelines & Observability",
+    title: "Systems stay accurate when data stays fresh.",
     description:
-      "Validated queries run against Elasticsearch, kept fresh by automated Apache Airflow ETL pipelines syncing from CRM tables. The final numbers are synthesized back into a clear natural-language answer.",
-    layerTag: "Analytics & ETL",
+      "Automated ETL workflows (Apache Airflow) sync upstream operational data into analytics engines (Elasticsearch, PostgreSQL), paired with latency/error telemetry so regressions are caught early.",
+    layerTag: "Data & Telemetry",
   },
 ];
 
@@ -112,6 +122,20 @@ export const PROJECTS: ProjectItem[] = [
       "Redis",
     ],
     featured: true,
+    story: {
+      origin:
+        "Business teams across regional dealerships needed answers from operational metrics without waiting days for manual SQL or dashboard requests.",
+      need:
+        "Traditional BI dashboards couldn't anticipate ad-hoc questions, while letting an LLM write raw database queries directly posed serious security and accuracy risks.",
+      architecture: [
+        "Indexed business metric definitions and schema context inside Qdrant for semantic retrieval.",
+        "Orchestrated prompt context and model routing via LangChain and AWS Bedrock.",
+        "Built deterministic query validation and role-based access enforcement before executing anything on Elasticsearch.",
+        "Added Redis caching and Airflow-driven incremental data syncs to keep query latency low and metrics current.",
+      ],
+      impact:
+        "Turned multi-day manual reporting requests into self-service conversational analytics with strict access boundaries.",
+    },
   },
   {
     id: "vehicle-threat-detection",
@@ -126,6 +150,18 @@ export const PROJECTS: ProjectItem[] = [
       "Indoor threat detection with automated alerts.",
     ],
     stack: ["Python", "Computer Vision", "Machine Learning"],
+    story: {
+      origin:
+        "During my internship at IBM, I worked on two distinct real-world computer vision systems operating on live video streams.",
+      need:
+        "Highway toll systems needed automated vehicle categorization (LMV, SMV, Mid-Truck) for accurate counting and pricing, while indoor facilities needed proactive detection of security threats rather than passive recording.",
+      architecture: [
+        "Built a traffic-stream classification pipeline to distinguish vehicle classes reliably across varying lighting and frame angles.",
+        "Developed an independent indoor surveillance inference module focused on identifying weapon threats and triggering automated alerts.",
+      ],
+      impact:
+        "Demonstrated how focused vision pipelines can automate both operational toll classification and real-time security alerting.",
+    },
   },
   {
     id: "autonomous-driving",
@@ -140,6 +176,18 @@ export const PROJECTS: ProjectItem[] = [
       "Pathfinding in a simulated environment.",
     ],
     stack: ["Unity", "Machine Learning"],
+    story: {
+      origin:
+        "As my B.Tech capstone project, I wanted to understand how embodied agents perceive an environment and make steering decisions in real time.",
+      need:
+        "Testing navigation algorithms safely requires a controllable physics environment where sensor inputs, obstacles, and reward signals can be iterated rapidly.",
+      architecture: [
+        "Constructed multi-obstacle driving courses inside Unity Engine with simulated physics.",
+        "Equipped the vehicle agent with directional raycast sensors to perceive surrounding obstacles and train collision-free pathfinding.",
+      ],
+      impact:
+        "Gained hands-on experience connecting spatial sensor feedback to continuous ML control loops.",
+    },
   },
   {
     id: "bio-acoustic-emotion",
@@ -154,6 +202,18 @@ export const PROJECTS: ProjectItem[] = [
       "Classification using machine learning.",
     ],
     stack: ["Python", "Librosa", "Scikit-learn", "FFT"],
+    story: {
+      origin:
+        "Most speech emotion models depend on transcribed words. I wanted to explore whether raw acoustic physics alone carries enough signal to classify emotional states across species.",
+      need:
+        "Removing linguistic dependence allows emotion analysis to work across languages—and even across non-human vocalizations like dogs, cats, and birds.",
+      architecture: [
+        "Processed raw audio waveforms using Librosa and Fast Fourier Transform (FFT) to extract spectral and frequency-domain features.",
+        "Trained Scikit-learn classifiers on those acoustic signatures to distinguish emotional states purely from sound.",
+      ],
+      impact:
+        "Validated that frequency-domain feature extraction can capture emotional cues independently of spoken language.",
+    },
   },
 ];
 
@@ -206,11 +266,6 @@ export const TOOLKIT: Record<string, string[]> = {
   ],
   "Machine Learning": ["PyTorch", "Scikit-learn", "Computer Vision", "NLP"],
 };
-
-export const ACHIEVEMENTS = [
-  "Ranked among the top 10 teams in Hackathon 6.0 for building UPES Sensei, a peer-support platform during COVID-19.",
-  "Built a face recognition application in Python under GUVI Geek Networks mentorship at IIT Madras Research Park.",
-];
 
 export const CONTACT_COPY = {
   heading: "Have a project or an interesting problem to discuss?",

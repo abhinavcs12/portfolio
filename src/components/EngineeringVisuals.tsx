@@ -15,40 +15,52 @@ interface SystemScenario {
 
 const HERO_SCENARIOS: SystemScenario[] = [
   {
-    id: "rag",
-    label: "01. RAG Query",
-    input: '"Show monthly service revenue by region"',
+    id: "agents",
+    label: "01. AI Agents",
+    input: '"Plan multi-step task, invoke tools & verify state"',
     steps: [
-      { node: "FastAPI", protocol: "AUTH · JWT", detail: "Validates session & role scope" },
-      { node: "Qdrant", protocol: "VECTOR · k=5", detail: "Retrieves KPI schema definitions" },
-      { node: "Bedrock", protocol: "CLAUDE DSL", detail: "Synthesizes Elasticsearch query" },
-      { node: "Elastic", protocol: "AGGREGATION", detail: "Executes & returns structured metrics" },
+      { node: "Planner", protocol: "LANGGRAPH", detail: "Decomposes goal into bounded sub-tasks" },
+      { node: "Tools", protocol: "SCHEMA CALL", detail: "Executes typed API & retrieval actions" },
+      { node: "Guardrail", protocol: "AST / RBAC", detail: "Validates permissions & output structure" },
+      { node: "Memory", protocol: "STATE SYNC", detail: "Persists execution trace & context" },
     ],
-    output: "Natural-language summary + verified KPI breakdown",
+    output: "Deterministic agent execution with verified state",
   },
   {
-    id: "routing",
-    label: "02. Model Routing",
-    input: '"Why did warranty claims spike in West zone?"',
+    id: "evals",
+    label: "02. Eval Harness",
+    input: '"Run regression suite across prompts & model tiers"',
     steps: [
-      { node: "Router", protocol: "CLASSIFY", detail: "Detects multi-step analytical intent" },
-      { node: "Redis", protocol: "CACHE MISS", detail: "No exact match in fast-path store" },
-      { node: "Bedrock", protocol: "OPUS TIER", detail: "Routes complex reasoning to Opus" },
-      { node: "Airflow", protocol: "FRESH ETL", detail: "Reads latest synced CRM partitions" },
+      { node: "Harness", protocol: "GOLDEN SET", detail: "Replays benchmark inputs across versions" },
+      { node: "Router", protocol: "MODEL TIER", detail: "Compares fast vs. reasoning model cost" },
+      { node: "Metrics", protocol: "P95 / PASS@K", detail: "Measures latency, faithfulness & drift" },
+      { node: "Gate", protocol: "CI / CD", detail: "Blocks release if quality regresses" },
     ],
-    output: "Root-cause narrative with zone-level comparison",
+    output: "Quantified quality, latency & token-cost baseline",
   },
   {
-    id: "guardrail",
-    label: "03. Guardrails",
-    input: '"Export all dealer financials across regions"',
+    id: "multimodal",
+    label: "03. Multi-Modal",
+    input: '"Analyze live video streams, audio & text together"',
     steps: [
-      { node: "RBAC", protocol: "7-LEVEL", detail: "Resolves user hierarchy permissions" },
-      { node: "Bedrock", protocol: "DSL GEN", detail: "Drafts candidate query structure" },
-      { node: "AST", protocol: "PARSE CHECK", detail: "Inspects query tree & injects tenant filter" },
-      { node: "Elastic", protocol: "SCOPED RUN", detail: "Returns only authorized region rows" },
+      { node: "Ingest", protocol: "FASTAPI", detail: "Streams frames, audio buffers & metadata" },
+      { node: "Vision/FFT", protocol: "INFERENCE", detail: "Extracts bounding boxes & spectral features" },
+      { node: "Vector DB", protocol: "QDRANT", detail: "Matches embeddings against domain context" },
+      { node: "Alert/API", protocol: "REAL-TIME", detail: "Triggers structured events & responses" },
     ],
-    output: "Zero-trust scoped response enforced",
+    output: "Unified inference across vision, audio & language",
+  },
+  {
+    id: "backend",
+    label: "04. Data & Infra",
+    input: '"Keep analytics fresh & queries sub-second"',
+    steps: [
+      { node: "Airflow", protocol: "ETL SYNC", detail: "Incremental watermark loads from sources" },
+      { node: "Redis", protocol: "CACHE HIT", detail: "Serves frequent workloads in milliseconds" },
+      { node: "Elastic", protocol: "INDEXING", detail: "Executes high-throughput aggregations" },
+      { node: "Telemetry", protocol: "OBSERVE", detail: "Tracks error budgets & throughput" },
+    ],
+    output: "Resilient data backbone supporting AI workloads",
   },
 ];
 
@@ -356,19 +368,19 @@ export function Dealer360WalkthroughSVG({ activeStep = 0 }: { activeStep?: numbe
             strokeDasharray="3 3"
           />
           <text x="18" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
-            01. EDGE &amp; API
+            01. API &amp; MULTI-MODAL
           </text>
           <path d="M78 88 V126" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
           <rect x="22" y="44" width="112" height="44" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="78" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">USER QUERY</text>
-          <text x="78" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">NATURAL LANGUAGE</text>
+          <text x="78" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">TEXT / VISION / AUDIO</text>
+          <text x="78" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">MULTI-MODAL INPUT</text>
 
           <rect x="22" y="126" width="112" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="78" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">FASTAPI</text>
+          <text x="78" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">FASTAPI GATEWAY</text>
           <text x="78" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">AUTH &amp; RATE LIMIT</text>
         </g>
 
-        {/* Layer 1: Orchestration & Cache */}
+        {/* Layer 1: Retrieval, Memory & Cache */}
         <g style={{ opacity: layerOpacity(1), transition: "opacity 0.35s ease" }}>
           <rect
             x="160"
@@ -380,7 +392,7 @@ export function Dealer360WalkthroughSVG({ activeStep = 0 }: { activeStep?: numbe
             strokeDasharray="3 3"
           />
           <text x="170" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
-            02. ORCHESTRATION &amp; CACHE
+            02. CONTEXT &amp; PERFORMANCE
           </text>
           <path d="M134 150 H176" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
           <path d="M250 126 V88" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
@@ -388,18 +400,18 @@ export function Dealer360WalkthroughSVG({ activeStep = 0 }: { activeStep?: numbe
 
           <rect x="176" y="44" width="148" height="44" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
           <text x="250" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">REDIS CACHE</text>
-          <text x="250" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">FAST-PATH CACHE</text>
+          <text x="250" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">P95 LATENCY CUT</text>
 
           <rect x="176" y="126" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="250" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">LANGCHAIN</text>
-          <text x="250" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">CONTEXT ROUTER</text>
+          <text x="250" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">AGENT ROUTER</text>
+          <text x="250" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">LANGGRAPH / TOOLS</text>
 
           <rect x="176" y="212" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
           <text x="250" y="233" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">QDRANT VECTOR DB</text>
-          <text x="250" y="246" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">METRIC SCHEMAS</text>
+          <text x="250" y="246" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">SEMANTIC MEMORY</text>
         </g>
 
-        {/* Layer 2: LLM & Guardrails */}
+        {/* Layer 2: Evals & Guardrails */}
         <g style={{ opacity: layerOpacity(2), transition: "opacity 0.35s ease" }}>
           <rect
             x="352"
@@ -411,26 +423,26 @@ export function Dealer360WalkthroughSVG({ activeStep = 0 }: { activeStep?: numbe
             strokeDasharray="3 3"
           />
           <text x="362" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
-            03. LLM &amp; GUARDRAILS
+            03. EVALS &amp; GUARDRAILS
           </text>
           <path d="M324 236 H368" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
           <path d="M442 212 V174" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
           <path d="M442 126 V88" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
 
           <rect x="368" y="212" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="442" y="233" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">AWS BEDROCK</text>
-          <text x="442" y="246" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">CLAUDE ORCHESTRATION</text>
+          <text x="442" y="233" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">MODEL TIERS</text>
+          <text x="442" y="246" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">COST / QUALITY ROUTE</text>
 
           <rect x="368" y="126" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="442" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">DSL GENERATOR</text>
-          <text x="442" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ELASTICSEARCH QUERY</text>
+          <text x="442" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">EVAL HARNESS</text>
+          <text x="442" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ACCURACY &amp; DRIFT</text>
 
           <rect x="368" y="44" width="148" height="44" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="442" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">VALIDATION &amp; RBAC</text>
-          <text x="442" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ROLE ACCESS CONTROL</text>
+          <text x="442" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">AST + RBAC</text>
+          <text x="442" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">EXPLICIT VALIDATION</text>
         </g>
 
-        {/* Layer 3: Analytics & ETL */}
+        {/* Layer 3: Data & Telemetry */}
         <g style={{ opacity: layerOpacity(3), transition: "opacity 0.35s ease" }}>
           <rect
             x="544"
@@ -442,21 +454,21 @@ export function Dealer360WalkthroughSVG({ activeStep = 0 }: { activeStep?: numbe
             strokeDasharray="3 3"
           />
           <text x="554" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
-            04. ANALYTICS &amp; ETL
+            04. DATA &amp; TELEMETRY
           </text>
           <path d="M516 64 H560" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
           <path d="M628 194 V154" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
           <path d="M628 242 V218" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
 
           <rect x="560" y="44" width="136" height="110" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="628" y="92" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">ELASTICSEARCH</text>
-          <text x="628" y="106" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ANALYTICS ENGINE</text>
+          <text x="628" y="92" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">DATA STORES</text>
+          <text x="628" y="106" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ELASTIC · POSTGRES</text>
 
           <rect x="560" y="194" width="136" height="24" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="628" y="209" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8px]">APACHE AIRFLOW ETL</text>
+          <text x="628" y="209" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8px]">AIRFLOW ETL</text>
 
           <rect x="560" y="242" width="136" height="24" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="628" y="257" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8px]">CRM DATA SOURCE</text>
+          <text x="628" y="257" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8px]">METRICS &amp; LOGS</text>
         </g>
       </svg>
     </div>

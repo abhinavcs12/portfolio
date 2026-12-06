@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 import { ProjectVisual } from "../components/EngineeringVisuals";
 import { PROJECTS } from "../data/portfolio";
 
@@ -55,16 +57,25 @@ export function ProjectsPage() {
               ))}
             </ul>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="font-mono-label border px-2.5 py-1 text-[11px]"
-                  style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
-                >
-                  {tech}
-                </span>
-              ))}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap gap-2">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-mono-label border px-2.5 py-1 text-[11px]"
+                    style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <Link
+                to={`/projects/${project.id}`}
+                className="font-mono-label inline-flex items-center gap-1.5 border px-4 py-2 text-xs uppercase transition-opacity hover:opacity-75"
+                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+              >
+                Read Story <ArrowUpRight size={14} />
+              </Link>
             </div>
           </article>
         ))}

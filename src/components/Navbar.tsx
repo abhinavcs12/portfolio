@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { AmbientAudioToggle } from "./AmbientAudioToggle";
 
 const NAV_ITEMS = [
   { label: "Home", to: "/" },
@@ -65,10 +66,12 @@ export function Navbar() {
               )}
             </NavLink>
           ))}
+          <AmbientAudioToggle />
         </nav>
 
         {/* Mobile Controls */}
         <div className="flex items-center gap-3 md:hidden">
+          <AmbientAudioToggle />
           <button
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Toggle navigation menu"

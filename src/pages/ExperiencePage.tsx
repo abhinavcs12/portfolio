@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, EXPERIENCE, TOOLKIT } from "../data/portfolio";
+import { EXPERIENCE, TOOLKIT } from "../data/portfolio";
 
 export function ExperiencePage() {
   return (
@@ -71,26 +71,6 @@ export function ExperiencePage() {
             </div>
           ))}
         </div>
-      </div>
-
-      <div
-        className="mt-12 border p-6"
-        style={{
-          borderColor: "var(--border)",
-          backgroundColor: "var(--bg-secondary)",
-        }}
-      >
-        <h2
-          className="font-mono-label mb-3 text-xs uppercase"
-          style={{ color: "var(--accent)" }}
-        >
-          Achievements
-        </h2>
-        <ul className="space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-          {ACHIEVEMENTS.map((a) => (
-            <li key={a}>— {a}</li>
-          ))}
-        </ul>
       </div>
     </main>
   );

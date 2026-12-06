@@ -10,10 +10,10 @@ import {
 } from "../components/EngineeringVisuals";
 import {
   CONTACT_COPY,
-  DEALER360_WALKTHROUGH,
   EXPERIENCE,
   PROFILE,
   PROJECTS,
+  SCALABLE_AI_WALKTHROUGH,
 } from "../data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -231,7 +231,7 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Chapter 02: Scroll-Driven Flagship Walkthrough (Dealer360) */}
+        {/* Chapter 02: How I Build Scalable AI Systems */}
         <section
           id="walkthrough"
           className="border-b py-20 md:py-28"
@@ -242,19 +242,18 @@ export function HomePage() {
               className="font-mono-label mb-3 text-xs tracking-widest uppercase"
               style={{ color: "var(--accent)" }}
             >
-              01 / How I Build Systems — Dealer360 Walkthrough
+              01 / How I Build Scalable AI Systems
             </p>
             <h2 className="font-serif-editorial text-4xl leading-tight sm:text-5xl">
-              Taking a conversational query from{" "}
-              <span className="italic">question</span> to validated{" "}
-              <span className="italic">analytics</span>.
+              From <span className="italic">evals</span> and guardrails to{" "}
+              <span className="italic">predictable</span> production latency.
             </h2>
           </div>
 
           <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             {/* Left: Scroll-triggered narrative steps */}
             <div className="space-y-6">
-              {DEALER360_WALKTHROUGH.map((step, idx) => {
+              {SCALABLE_AI_WALKTHROUGH.map((step, idx) => {
                 const isActive = walkthroughStep === idx;
                 return (
                   <button
@@ -294,7 +293,7 @@ export function HomePage() {
                 className="font-mono-label mt-3 text-[11px]"
                 style={{ color: "var(--text-muted)" }}
               >
-                ACTIVE LAYER: {DEALER360_WALKTHROUGH[walkthroughStep]?.layerTag}
+                ACTIVE LAYER: {SCALABLE_AI_WALKTHROUGH[walkthroughStep]?.layerTag}
               </p>
             </div>
           </div>
@@ -331,11 +330,11 @@ export function HomePage() {
               {PROJECTS.map((project) => {
                 const isActive = activeProject.id === project.id;
                 return (
-                  <button
+                  <Link
                     key={project.id}
-                    data-cursor-label="Inspect"
+                    to={`/projects/${project.id}`}
+                    data-cursor-label="Read Story"
                     onMouseEnter={() => setActiveProject(project)}
-                    onClick={() => setActiveProject(project)}
                     className="project-scroll-step group flex w-full items-center justify-between py-5 text-left transition-all duration-300"
                     style={{
                       borderColor: "var(--border)",
@@ -359,7 +358,7 @@ export function HomePage() {
                         isActive ? "translate-x-0.5 -translate-y-0.5" : ""
                       }`}
                     />
-                  </button>
+                  </Link>
                 );
               })}
             </div>
@@ -393,16 +392,25 @@ export function HomePage() {
                 </ul>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-2">
-                {activeProject.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="font-mono-label border px-2.5 py-1 text-[11px]"
-                    style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
-                  >
-                    {tech}
-                  </span>
-                ))}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap gap-2">
+                  {activeProject.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="font-mono-label border px-2.5 py-1 text-[11px]"
+                      style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+                <Link
+                  to={`/projects/${activeProject.id}`}
+                  className="font-mono-label inline-flex items-center gap-1.5 border px-3.5 py-1.5 text-xs uppercase transition-opacity hover:opacity-75"
+                  style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                >
+                  Read Story <ArrowUpRight size={14} />
+                </Link>
               </div>
             </div>
           </div>
