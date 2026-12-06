@@ -1,0 +1,893 @@
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import type { ProjectItem } from "../data/portfolio";
+
+gsap.registerPlugin(MotionPathPlugin);
+
+interface SystemScenario {
+  id: string;
+  label: string;
+  input: string;
+  steps: { node: string; protocol: string; detail: string }[];
+  output: string;
+}
+
+const HERO_SCENARIOS: SystemScenario[] = [
+  {
+    id: "rag",
+    label: "01. RAG Query",
+    input: '"Show monthly service revenue by region"',
+    steps: [
+      { node: "FastAPI", protocol: "AUTH · JWT", detail: "Validates session & role scope" },
+      { node: "Qdrant", protocol: "VECTOR · k=5", detail: "Retrieves KPI schema definitions" },
+      { node: "Bedrock", protocol: "CLAUDE DSL", detail: "Synthesizes Elasticsearch query" },
+      { node: "Elastic", protocol: "AGGREGATION", detail: "Executes & returns structured metrics" },
+    ],
+    output: "Natural-language summary + verified KPI breakdown",
+  },
+  {
+    id: "routing",
+    label: "02. Model Routing",
+    input: '"Why did warranty claims spike in West zone?"',
+    steps: [
+      { node: "Router", protocol: "CLASSIFY", detail: "Detects multi-step analytical intent" },
+      { node: "Redis", protocol: "CACHE MISS", detail: "No exact match in fast-path store" },
+      { node: "Bedrock", protocol: "OPUS TIER", detail: "Routes complex reasoning to Opus" },
+      { node: "Airflow", protocol: "FRESH ETL", detail: "Reads latest synced CRM partitions" },
+    ],
+    output: "Root-cause narrative with zone-level comparison",
+  },
+  {
+    id: "guardrail",
+    label: "03. Guardrails",
+    input: '"Export all dealer financials across regions"',
+    steps: [
+      { node: "RBAC", protocol: "7-LEVEL", detail: "Resolves user hierarchy permissions" },
+      { node: "Bedrock", protocol: "DSL GEN", detail: "Drafts candidate query structure" },
+      { node: "AST", protocol: "PARSE CHECK", detail: "Inspects query tree & injects tenant filter" },
+      { node: "Elastic", protocol: "SCOPED RUN", detail: "Returns only authorized region rows" },
+    ],
+    output: "Zero-trust scoped response enforced",
+  },
+];
+
+export function HeroSystemDialogue() {
+  const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [activeStep, setActiveStep] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const scenario = HERO_SCENARIOS[scenarioIdx];
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const stepTimer = window.setInterval(() => {
+      setActiveStep((prev) => {
+        if (prev >= 3) {
+          setScenarioIdx((s) => (s + 1) % HERO_SCENARIOS.length);
+          return 0;
+        }
+        return prev + 1;
+      });
+    }, 1200);
+
+    return () => window.clearInterval(stepTimer);
+  }, []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !containerRef.current) return;
+
+    gsap.fromTo(
+      ".dialogue-pulse",
+      { scale: 0.96, opacity: 0.7 },
+      { scale: 1, opacity: 1, duration: 0.35, ease: "power2.out" }
+    );
+  }, [activeStep, scenarioIdx]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="border p-5 md:p-6"
+      style={{
+        borderColor: "var(--border)",
+        backgroundColor: "var(--bg-secondary)",
+      }}
+    >
+      {/* Top Bar: Scenario Tabs */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--border)" }}>
+        <div className="flex items-center gap-2">
+          <span
+            className="h-2 w-2 animate-pulse rounded-full"
+            style={{ backgroundColor: "var(--accent)" }}
+          />
+          <span
+            className="font-mono-label text-[10px] tracking-widest uppercase"
+            style={{ color: "var(--text-muted)" }}
+          >
+            System Communication Trace
+          </span>
+        </div>
+
+        <div className="flex gap-1.5">
+          {HERO_SCENARIOS.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setScenarioIdx(idx);
+                setActiveStep(0);
+              }}
+              className="font-mono-label border px-2 py-0.5 text-[9px] uppercase transition-colors"
+              style={{
+                borderColor: scenarioIdx === idx ? "var(--accent)" : "var(--border)",
+                backgroundColor: scenarioIdx === idx ? "var(--accent)" : "transparent",
+                color: scenarioIdx === idx ? "var(--bg-primary)" : "var(--text-muted)",
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Incoming Prompt */}
+      <div
+        className="mb-4 border px-3 py-2.5"
+        style={{
+          borderColor: "var(--border)",
+          backgroundColor: "var(--bg-primary)",
+        }}
+      >
+        <span
+          className="font-mono-label block text-[9px] uppercase"
+          style={{ color: "var(--accent)" }}
+        >
+          Incoming Request
+        </span>
+        <p className="font-mono-label mt-0.5 text-xs" style={{ color: "var(--text-primary)" }}>
+          {scenario.input}
+        </p>
+      </div>
+
+      {/* Communicating Nodes */}
+      <div className="space-y-2">
+        {scenario.steps.map((step, idx) => {
+          const isActive = activeStep === idx;
+          const isPast = activeStep > idx;
+          return (
+            <div
+              key={step.node + idx}
+              onClick={() => setActiveStep(idx)}
+              className={`flex cursor-pointer items-center justify-between border px-3 py-2 transition-all duration-300 ${
+                isActive ? "dialogue-pulse" : ""
+              }`}
+              style={{
+                borderColor: isActive ? "var(--accent)" : "var(--border)",
+                backgroundColor: isActive ? "var(--bg-primary)" : "transparent",
+                opacity: isActive || isPast ? 1 : 0.45,
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className="font-mono-label text-[10px] font-medium"
+                  style={{ color: isActive ? "var(--accent)" : "var(--text-primary)" }}
+                >
+                  {step.node}
+                </span>
+                <span
+                  className="text-xs"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {step.detail}
+                </span>
+              </div>
+              <span
+                className="font-mono-label shrink-0 border px-1.5 py-0.5 text-[8.5px] uppercase"
+                style={{
+                  borderColor: isActive ? "var(--accent)" : "var(--border)",
+                  color: isActive ? "var(--accent)" : "var(--text-muted)",
+                }}
+              >
+                {step.protocol}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Output Line */}
+      <div
+        className="mt-4 flex items-center justify-between border-t pt-3"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <span
+          className="font-mono-label text-[9px] uppercase"
+          style={{ color: "var(--accent)" }}
+        >
+          Response
+        </span>
+        <span className="text-xs" style={{ color: "var(--text-primary)" }}>
+          {scenario.output}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function HeroTopologyVisual() {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !svgRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(".topo-pulse", {
+        strokeDashoffset: -40,
+        duration: 2.8,
+        repeat: -1,
+        ease: "none",
+      });
+      gsap.to(".topo-ring", {
+        rotate: 360,
+        transformOrigin: "110px 85px",
+        duration: 28,
+        repeat: -1,
+        ease: "none",
+      });
+    }, svgRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox="0 0 220 170"
+      className="h-auto w-full opacity-90"
+      fill="none"
+      aria-hidden="true"
+    >
+      {/* Orbital system rings */}
+      <g className="topo-ring">
+        <circle
+          cx="110"
+          cy="85"
+          r="64"
+          stroke="var(--border)"
+          strokeDasharray="4 6"
+        />
+        <circle
+          cx="110"
+          cy="85"
+          r="42"
+          stroke="var(--svg-stroke)"
+          strokeDasharray="2 5"
+          opacity="0.7"
+        />
+      </g>
+
+      {/* Signal lines */}
+      <path
+        d="M20 85 H68 M152 85 H200 M110 15 V43 M110 127 V155"
+        stroke="var(--svg-stroke)"
+        strokeWidth="1.2"
+        strokeDasharray="4 4"
+        className="topo-pulse"
+      />
+
+      {/* Core node */}
+      <rect
+        x="78"
+        y="69"
+        width="64"
+        height="32"
+        rx="3"
+        fill="var(--bg-primary)"
+        stroke="var(--svg-stroke)"
+      />
+      <text
+        x="110"
+        y="88"
+        textAnchor="middle"
+        fill="var(--text-primary)"
+        className="font-mono-label text-[8px]"
+      >
+        AI SYSTEMS
+      </text>
+
+      {/* Peripheral nodes */}
+      <circle cx="20" cy="85" r="4" fill="var(--accent)" />
+      <circle cx="200" cy="85" r="4" fill="var(--accent)" />
+      <circle cx="110" cy="15" r="4" fill="var(--accent)" />
+      <circle cx="110" cy="155" r="4" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+export function Dealer360WalkthroughSVG({ activeStep = 0 }: { activeStep?: number }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !svgRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(".signal-pulse", {
+        strokeDashoffset: -48,
+        duration: 2.2,
+        repeat: -1,
+        ease: "none",
+      });
+    }, svgRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const layerOpacity = (step: number) => (activeStep === step ? 1 : 0.35);
+
+  return (
+    <div
+      className="w-full border p-4 md:p-5"
+      style={{
+        borderColor: "var(--border)",
+        backgroundColor: "var(--bg-secondary)",
+      }}
+    >
+      <svg
+        ref={svgRef}
+        viewBox="0 0 720 320"
+        className="h-auto w-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Layer 0: Edge & API */}
+        <g style={{ opacity: layerOpacity(0), transition: "opacity 0.35s ease" }}>
+          <rect
+            x="8"
+            y="10"
+            width="140"
+            height="300"
+            rx="4"
+            stroke={activeStep === 0 ? "var(--accent)" : "var(--border)"}
+            strokeDasharray="3 3"
+          />
+          <text x="18" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
+            01. EDGE &amp; API
+          </text>
+          <path d="M78 88 V126" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+          <rect x="22" y="44" width="112" height="44" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="78" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">USER QUERY</text>
+          <text x="78" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">NATURAL LANGUAGE</text>
+
+          <rect x="22" y="126" width="112" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="78" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">FASTAPI</text>
+          <text x="78" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">AUTH &amp; RATE LIMIT</text>
+        </g>
+
+        {/* Layer 1: Orchestration & Cache */}
+        <g style={{ opacity: layerOpacity(1), transition: "opacity 0.35s ease" }}>
+          <rect
+            x="160"
+            y="10"
+            width="180"
+            height="300"
+            rx="4"
+            stroke={activeStep === 1 ? "var(--accent)" : "var(--border)"}
+            strokeDasharray="3 3"
+          />
+          <text x="170" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
+            02. ORCHESTRATION &amp; CACHE
+          </text>
+          <path d="M134 150 H176" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+          <path d="M250 126 V88" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+          <path d="M250 174 V212" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+
+          <rect x="176" y="44" width="148" height="44" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="250" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">REDIS CACHE</text>
+          <text x="250" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">FAST-PATH CACHE</text>
+
+          <rect x="176" y="126" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="250" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">LANGCHAIN</text>
+          <text x="250" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">CONTEXT ROUTER</text>
+
+          <rect x="176" y="212" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="250" y="233" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">QDRANT VECTOR DB</text>
+          <text x="250" y="246" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">METRIC SCHEMAS</text>
+        </g>
+
+        {/* Layer 2: LLM & Guardrails */}
+        <g style={{ opacity: layerOpacity(2), transition: "opacity 0.35s ease" }}>
+          <rect
+            x="352"
+            y="10"
+            width="180"
+            height="300"
+            rx="4"
+            stroke={activeStep === 2 ? "var(--accent)" : "var(--border)"}
+            strokeDasharray="3 3"
+          />
+          <text x="362" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
+            03. LLM &amp; GUARDRAILS
+          </text>
+          <path d="M324 236 H368" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+          <path d="M442 212 V174" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+          <path d="M442 126 V88" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+
+          <rect x="368" y="212" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="442" y="233" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">AWS BEDROCK</text>
+          <text x="442" y="246" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">CLAUDE ORCHESTRATION</text>
+
+          <rect x="368" y="126" width="148" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="442" y="147" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">DSL GENERATOR</text>
+          <text x="442" y="160" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ELASTICSEARCH QUERY</text>
+
+          <rect x="368" y="44" width="148" height="44" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="442" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">VALIDATION &amp; RBAC</text>
+          <text x="442" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ROLE ACCESS CONTROL</text>
+        </g>
+
+        {/* Layer 3: Analytics & ETL */}
+        <g style={{ opacity: layerOpacity(3), transition: "opacity 0.35s ease" }}>
+          <rect
+            x="544"
+            y="10"
+            width="168"
+            height="300"
+            rx="4"
+            stroke={activeStep === 3 ? "var(--accent)" : "var(--border)"}
+            strokeDasharray="3 3"
+          />
+          <text x="554" y="26" fill="var(--text-muted)" className="font-mono-label text-[8px]">
+            04. ANALYTICS &amp; ETL
+          </text>
+          <path d="M516 64 H560" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+          <path d="M628 194 V154" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+          <path d="M628 242 V218" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
+
+          <rect x="560" y="44" width="136" height="110" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="628" y="92" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">ELASTICSEARCH</text>
+          <text x="628" y="106" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">ANALYTICS ENGINE</text>
+
+          <rect x="560" y="194" width="136" height="24" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="628" y="209" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8px]">APACHE AIRFLOW ETL</text>
+
+          <rect x="560" y="242" width="136" height="24" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
+          <text x="628" y="257" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8px]">CRM DATA SOURCE</text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+export function VehicleVisionSVG() {
+  const [mode, setMode] = useState<"toll" | "threat">("toll");
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const lastScrollTrigger = useRef(0);
+
+  // Toggle every 2.5s AND when the user scrolls near the visual
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const timer = window.setInterval(() => {
+      setMode((m) => (m === "toll" ? "threat" : "toll"));
+    }, 2500);
+
+    const onScroll = () => {
+      if (!wrapperRef.current) return;
+      const now = Date.now();
+      if (now - lastScrollTrigger.current < 1600) return;
+      const rect = wrapperRef.current.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.85 && rect.bottom > 100) {
+        lastScrollTrigger.current = now;
+        setMode((m) => (m === "toll" ? "threat" : "toll"));
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !svgRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(".scan-line", {
+        y: 195,
+        duration: 2.0,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+    }, svgRef);
+
+    return () => ctx.revert();
+  }, [mode]);
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="border p-3"
+      style={{
+        borderColor: "var(--border)",
+        backgroundColor: "var(--bg-primary)",
+      }}
+    >
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span
+          className="font-mono-label text-[9px] uppercase"
+          style={{ color: "var(--text-muted)" }}
+        >
+          {mode === "toll"
+            ? "System 01 · Toll Counting & Pricing"
+            : "System 02 · Indoor Surveillance Threat"}
+        </span>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMode("toll")}
+            className="font-mono-label border px-2 py-0.5 text-[9px] uppercase transition-colors"
+            style={{
+              borderColor: mode === "toll" ? "var(--accent)" : "var(--border)",
+              backgroundColor: mode === "toll" ? "var(--accent)" : "transparent",
+              color: mode === "toll" ? "var(--bg-primary)" : "var(--text-muted)",
+            }}
+          >
+            01. Toll
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("threat")}
+            className="font-mono-label border px-2 py-0.5 text-[9px] uppercase transition-colors"
+            style={{
+              borderColor: mode === "threat" ? "var(--accent)" : "var(--border)",
+              backgroundColor: mode === "threat" ? "var(--accent)" : "transparent",
+              color: mode === "threat" ? "var(--bg-primary)" : "var(--text-muted)",
+            }}
+          >
+            02. Surveillance
+          </button>
+        </div>
+      </div>
+
+      <svg
+        ref={svgRef}
+        viewBox="0 0 480 220"
+        className="h-auto w-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* System 01: Traffic Lanes + Suitable Vehicle Silhouettes + Toll Gate */}
+        <g
+          style={{
+            opacity: mode === "toll" ? 1 : 0,
+            transition: "opacity 0.5s ease",
+          }}
+        >
+          <line x1="0" y1="80" x2="415" y2="80" stroke="var(--border)" strokeDasharray="8 8" />
+          <line x1="0" y1="148" x2="415" y2="148" stroke="var(--border)" strokeDasharray="8 8" />
+
+          {/* Toll Gantry */}
+          <rect x="415" y="14" width="52" height="192" rx="2" fill="var(--bg-secondary)" stroke="var(--border)" />
+          <text
+            x="441"
+            y="108"
+            textAnchor="middle"
+            fill="var(--text-primary)"
+            className="font-mono-label text-[8px]"
+            transform="rotate(-90 441 108)"
+          >
+            TOLL GATE · COUNTING
+          </text>
+
+          {/* Bounding Box 1: LMV (Sedan) */}
+          <rect x="38" y="28" width="96" height="44" stroke="var(--accent)" strokeWidth="1.4" />
+          <rect x="38" y="14" width="60" height="14" fill="var(--accent)" />
+          <text x="43" y="24" fill="var(--bg-primary)" className="font-mono-label text-[8px]">LMV · TIER 1</text>
+          <path d="M52 60 H120 L114 48 H100 L92 38 H68 L60 48 H52 Z" fill="var(--text-primary)" opacity="0.85" />
+          <circle cx="66" cy="62" r="5" fill="var(--bg-primary)" stroke="var(--text-primary)" strokeWidth="2" />
+          <circle cx="106" cy="62" r="5" fill="var(--bg-primary)" stroke="var(--text-primary)" strokeWidth="2" />
+
+          {/* Bounding Box 2: MID-TRUCK */}
+          <rect x="172" y="90" width="136" height="50" stroke="var(--accent)" strokeWidth="1.4" />
+          <rect x="172" y="76" width="84" height="14" fill="var(--accent)" />
+          <text x="177" y="86" fill="var(--bg-primary)" className="font-mono-label text-[8px]">MID-TRUCK · T3</text>
+          <rect x="184" y="98" width="76" height="30" rx="1" fill="var(--text-primary)" opacity="0.85" />
+          <path d="M262 106 H286 L296 116 V128 H262 Z" fill="var(--text-primary)" opacity="0.85" />
+          <circle cx="204" cy="130" r="5.5" fill="var(--bg-primary)" stroke="var(--text-primary)" strokeWidth="2" />
+          <circle cx="244" cy="130" r="5.5" fill="var(--bg-primary)" stroke="var(--text-primary)" strokeWidth="2" />
+          <circle cx="282" cy="130" r="5.5" fill="var(--bg-primary)" stroke="var(--text-primary)" strokeWidth="2" />
+
+          {/* Bounding Box 3: SMV (Compact Van/SUV) */}
+          <rect x="292" y="160" width="104" height="46" stroke="var(--accent)" strokeWidth="1.4" />
+          <rect x="292" y="146" width="64" height="14" fill="var(--accent)" />
+          <text x="297" y="156" fill="var(--bg-primary)" className="font-mono-label text-[8px]">SMV · TIER 2</text>
+          <path d="M306 194 H382 V180 L370 168 H322 L310 180 Z" fill="var(--text-primary)" opacity="0.85" />
+          <circle cx="324" cy="196" r="5" fill="var(--bg-primary)" stroke="var(--text-primary)" strokeWidth="2" />
+          <circle cx="366" cy="196" r="5" fill="var(--bg-primary)" stroke="var(--text-primary)" strokeWidth="2" />
+        </g>
+
+        {/* System 02: Indoor Surveillance Camera Weapon & Threat Detection */}
+        <g
+          style={{
+            opacity: mode === "threat" ? 1 : 0,
+            transition: "opacity 0.5s ease",
+          }}
+        >
+          <line x1="0" y1="20" x2="140" y2="75" stroke="var(--border)" />
+          <line x1="480" y1="20" x2="340" y2="75" stroke="var(--border)" />
+          <line x1="0" y1="205" x2="140" y2="155" stroke="var(--border)" />
+          <line x1="480" y1="205" x2="340" y2="155" stroke="var(--border)" />
+          <rect x="140" y="75" width="200" height="80" stroke="var(--border)" />
+
+          <path d="M16 30 V14 H34 M446 14 H464 V30 M16 190 V206 H34 M446 206 H464 V190" stroke="var(--text-muted)" strokeWidth="1.5" />
+          <text x="26" y="30" fill="var(--text-muted)" className="font-mono-label text-[8px]">
+            CAM-04 · INDOOR SURVEILLANCE FEED
+          </text>
+          <circle cx="448" cy="26" r="4" fill="#B94A48" />
+
+          <circle cx="240" cy="100" r="10" fill="var(--text-primary)" opacity="0.8" />
+          <path d="M224 114 H256 L262 162 H218 Z" fill="var(--text-primary)" opacity="0.8" />
+          <line x1="256" y1="122" x2="288" y2="128" stroke="var(--text-primary)" strokeWidth="5" opacity="0.8" />
+          {/* Weapon silhouette in hand */}
+          <path
+            d="M286 123 H314 V129 H296 L294 140 H286 Z"
+            fill="var(--text-primary)"
+          />
+
+          <rect x="278" y="113" width="48" height="34" stroke="#B94A48" strokeWidth="1.6" strokeDasharray="3 2" />
+          <rect x="278" y="99" width="76" height="14" fill="#B94A48" />
+          <text x="282" y="109" fill="#FFFFFF" className="font-mono-label text-[7.5px]">
+            WEAPON THREAT
+          </text>
+
+          <rect x="145" y="176" width="190" height="22" rx="2" fill="var(--bg-secondary)" stroke="#B94A48" />
+          <text x="240" y="190" textAnchor="middle" fill="#B94A48" className="font-mono-label text-[8px]">
+            AUTOMATED SECURITY ALERT TRIGGERED
+          </text>
+        </g>
+
+        <line
+          x1="0"
+          y1="12"
+          x2="480"
+          y2="12"
+          stroke={mode === "threat" ? "#B94A48" : "var(--accent)"}
+          strokeWidth="1"
+          opacity="0.55"
+          className="scan-line"
+        />
+      </svg>
+    </div>
+  );
+}
+
+export function AutonomousDrivingSVG() {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !svgRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(".path-dash", {
+        strokeDashoffset: -36,
+        duration: 1.6,
+        repeat: -1,
+        ease: "none",
+      });
+
+      gsap.to(".drive-agent", {
+        motionPath: {
+          path: "#drive-course",
+          align: "#drive-course",
+          alignOrigin: [0.5, 0.5],
+          autoRotate: true,
+        },
+        duration: 9.5,
+        repeat: -1,
+        ease: "none",
+      });
+
+      gsap.to(".lidar-ray", {
+        opacity: 0.85,
+        duration: 0.6,
+        stagger: 0.1,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+    }, svgRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox="0 0 480 220"
+      className="h-auto w-full border"
+      style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-primary)" }}
+      fill="none"
+      aria-hidden="true"
+    >
+      {/* Track boundaries */}
+      <path d="M16 28 H464 M16 188 H464" stroke="var(--border)" strokeDasharray="4 4" />
+
+      {/* Asymmetric Obstacles across the course */}
+      <rect x="92" y="40" width="32" height="52" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" />
+      <rect x="164" y="128" width="54" height="34" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" />
+      <rect x="242" y="38" width="46" height="42" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" />
+      {/* <rect x="295" y="110" width="34" height="62" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" /> */}
+      <rect x="319" y="110" width="34" height="62" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" />
+      <rect x="378" y="52" width="48" height="38" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" />
+
+      {/* Smooth asymmetric avoidance trajectory */}
+      <path
+        id="drive-course"
+        d="M32 128 C 72 128, 86 154, 118 134 C 148 115, 160 66, 204 82 C 242 96, 244 156, 274 134 C 304 112, 326 62, 362 94 C 394 122, 412 146, 448 132"
+        stroke="var(--accent)"
+        strokeWidth="1.6"
+        strokeDasharray="6 6"
+        className="path-dash"
+      />
+
+      {/* Moving Autonomous Vehicle + Surrounding Lidar Sensor Rays */}
+      <g className="drive-agent">
+        <line x1="14" y1="0" x2="62" y2="-28" stroke="var(--accent)" strokeWidth="1.1" opacity="0.3" className="lidar-ray" />
+        <line x1="14" y1="0" x2="72" y2="-10" stroke="var(--accent)" strokeWidth="1.1" opacity="0.3" className="lidar-ray" />
+        <line x1="14" y1="0" x2="76" y2="0" stroke="var(--accent)" strokeWidth="1.2" opacity="0.3" className="lidar-ray" />
+        <line x1="14" y1="0" x2="72" y2="10" stroke="var(--accent)" strokeWidth="1.1" opacity="0.3" className="lidar-ray" />
+        <line x1="14" y1="0" x2="62" y2="28" stroke="var(--accent)" strokeWidth="1.1" opacity="0.3" className="lidar-ray" />
+        <rect x="-14" y="-10" width="28" height="20" rx="3" fill="var(--text-primary)" />
+        <circle cx="8" cy="-5" r="1.5" fill="var(--accent)" />
+        <circle cx="8" cy="5" r="1.5" fill="var(--accent)" />
+      </g>
+
+      <text x="16" y="205" fill="var(--text-muted)" className="font-mono-label text-[8px]">
+        UNITY PHYSICS · SENSOR RAY SCANNING · DYNAMIC PATHFINDING
+      </text>
+    </svg>
+  );
+}
+
+const SPECIES_PROFILES: Record<
+  string,
+  { bars: number[]; emotion: string; frequency: string }
+> = {
+  Humans: {
+    bars: [22, 48, 34, 62, 40, 55, 28, 44, 18, 36],
+    emotion: "CALM / CONVERSATIONAL",
+    frequency: "85–255 Hz",
+  },
+  Dogs: {
+    bars: [38, 25, 58, 42, 64, 30, 52, 36, 60, 24],
+    emotion: "ALERT / EXCITED",
+    frequency: "300–1200 Hz",
+  },
+  Cats: {
+    bars: [18, 40, 28, 50, 66, 58, 42, 30, 48, 62],
+    emotion: "RELAXED / CONTENT",
+    frequency: "500–1800 Hz",
+  },
+  Birds: {
+    bars: [50, 64, 32, 68, 44, 70, 36, 62, 48, 66],
+    emotion: "TERRITORIAL / ACTIVE",
+    frequency: "1.5–6.0 kHz",
+  },
+};
+
+export function BioAcousticFFTSVG() {
+  const [species, setSpecies] = useState<string>("Humans");
+  const profile = SPECIES_PROFILES[species];
+
+  return (
+    <div
+      className="border p-4"
+      style={{
+        borderColor: "var(--border)",
+        backgroundColor: "var(--bg-primary)",
+      }}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span
+          className="font-mono-label text-[9px] uppercase"
+          style={{ color: "var(--text-muted)" }}
+        >
+          Audio-Only Breed Emotion Classifier (No Text)
+        </span>
+        <div className="flex gap-1.5">
+          {Object.keys(SPECIES_PROFILES).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSpecies(s)}
+              className="font-mono-label border px-2 py-0.5 text-[9px] uppercase transition-colors"
+              style={{
+                borderColor: species === s ? "var(--accent)" : "var(--border)",
+                backgroundColor: species === s ? "var(--accent)" : "transparent",
+                color: species === s ? "var(--bg-primary)" : "var(--text-muted)",
+              }}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <svg viewBox="0 0 480 140" className="h-auto w-full" fill="none" aria-hidden="true">
+        {/* Stage 1: Raw Audio Wave */}
+        <rect x="8" y="14" width="118" height="96" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" />
+        <text x="67" y="30" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">
+          RAW VOCAL AUDIO
+        </text>
+        <path
+          d="M20 65 Q30 40, 40 65 T60 65 T80 65 T100 65 T114 65"
+          stroke="var(--accent)"
+          strokeWidth="1.6"
+        />
+        <text x="67" y="98" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8px]">
+          {profile.frequency}
+        </text>
+
+        <path d="M126 62 H146" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="3 3" />
+
+        {/* Stage 2: FFT Spectral Features */}
+        <rect x="146" y="14" width="154" height="96" rx="3" fill="var(--bg-secondary)" stroke="var(--border)" />
+        <text x="223" y="30" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">
+          FFT SPECTRAL FEATURES
+        </text>
+        {profile.bars.map((height, idx) => (
+          <rect
+            key={idx}
+            x={158 + idx * 13}
+            y={96 - height * 0.72}
+            width="8"
+            height={height * 0.72}
+            rx="1.5"
+            fill="var(--accent)"
+            style={{ transition: "all 0.35s cubic-bezier(0.22, 1, 0.36, 1)" }}
+          />
+        ))}
+
+        <path d="M300 62 H320" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="3 3" />
+
+        {/* Stage 3: ML Emotion Output */}
+        <rect x="320" y="14" width="152" height="96" rx="3" fill="var(--bg-secondary)" stroke="var(--accent)" />
+        <text x="396" y="30" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">
+          ML CLASSIFIER OUTPUT
+        </text>
+        <text x="396" y="60" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">
+          {species.toUpperCase()}
+        </text>
+        <text x="396" y="80" textAnchor="middle" fill="var(--accent)" className="font-mono-label text-[8px]">
+          {profile.emotion}
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+export function ProjectVisual({ projectId }: { projectId: ProjectItem["id"] }) {
+  switch (projectId) {
+    case "dealer360":
+      return <Dealer360WalkthroughSVG activeStep={2} />;
+    case "vehicle-threat-detection":
+      return <VehicleVisionSVG />;
+    case "autonomous-driving":
+      return <AutonomousDrivingSVG />;
+    case "bio-acoustic-emotion":
+      return <BioAcousticFFTSVG />;
+  }
+}
+
+export const HeroSignalVisual = Dealer360WalkthroughSVG;

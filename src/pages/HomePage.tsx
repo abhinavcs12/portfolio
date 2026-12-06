@@ -1,0 +1,518 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight } from "lucide-react";
+import {
+  Dealer360WalkthroughSVG,
+  HeroSystemDialogue,
+  ProjectVisual,
+} from "../components/EngineeringVisuals";
+import {
+  CONTACT_COPY,
+  DEALER360_WALKTHROUGH,
+  EXPERIENCE,
+  PROFILE,
+  PROJECTS,
+} from "../data/portfolio";
+
+gsap.registerPlugin(ScrollTrigger);
+
+function RollLink({
+  href,
+  label,
+  external,
+  className = "",
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  className?: string;
+}) {
+  return (
+    <a
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
+      className={`roll-link ${className}`}
+    >
+      <span>{label}</span>
+      <span aria-hidden="true">{label}</span>
+    </a>
+  );
+}
+
+export function HomePage() {
+  const [activeProject, setActiveProject] = useState(PROJECTS[0]);
+  const [walkthroughStep, setWalkthroughStep] = useState(0);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    if (reduced || !pageRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(".hero-reveal", {
+        y: isMobile ? 16 : 26,
+        opacity: 0,
+        duration: isMobile ? 0.5 : 0.75,
+        stagger: 0.08,
+        ease: "power3.out",
+      });
+
+      gsap.utils.toArray<HTMLElement>(".reveal-section").forEach((section) => {
+        gsap.from(section, {
+          y: isMobile ? 16 : 32,
+          opacity: 0,
+          duration: 0.65,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 82%",
+            once: true,
+          },
+        });
+      });
+
+      // Scroll-driven Dealer360 walkthrough steps
+      gsap.utils.toArray<HTMLElement>(".walkthrough-step").forEach((el, idx) => {
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 55%",
+          end: "bottom 55%",
+          onEnter: () => setWalkthroughStep(idx),
+          onEnterBack: () => setWalkthroughStep(idx),
+        });
+      });
+
+      // Pin 02 / Selected Projects on desktop and traverse projects on scroll
+      if (!isMobile) {
+        ScrollTrigger.create({
+          trigger: "#projects",
+          start: "top top",
+          end: "+=1600",
+          pin: true,
+          scrub: true,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              PROJECTS.length - 1,
+              Math.floor(self.progress * PROJECTS.length)
+            );
+            setActiveProject(PROJECTS[idx]);
+          },
+        });
+      }
+
+      // Scroll-drawn timeline line
+      gsap.fromTo(
+        ".timeline-progress",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".timeline-container",
+            start: "top 75%",
+            end: "bottom 75%",
+            scrub: true,
+          },
+        }
+      );
+    }, pageRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div ref={pageRef}>
+      <main className="mx-auto max-w-7xl px-6 md:px-10">
+        {/* Chapter 01: Opening Hook (Hero) */}
+        <section
+          className="pt-24 pb-16 md:pt-28 md:pb-24"
+        >
+          <div className="hero-reveal flex items-center justify-between">
+            <p
+              className="font-mono-label text-xs tracking-widest uppercase"
+              style={{ color: "var(--accent)" }}
+            >
+              {PROFILE.identity}
+            </p>
+            <span
+              className="font-mono-label hidden text-xs md:inline"
+              style={{ color: "var(--text-muted)" }}
+            >
+              SCROLL TO READ THE STORY ↓
+            </span>
+          </div>
+
+          <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+            <div>
+              <h1 className="hero-reveal font-serif-editorial text-5xl leading-[1.02] font-normal tracking-tight sm:text-7xl">
+                Hi, I&apos;m <span className="italic">Abhinav</span>. I build AI systems and backend software.
+              </h1>
+              <p
+                className="hero-reveal mt-6 max-w-2xl text-lg leading-relaxed md:text-xl"
+                style={{ color: "var(--text-muted)" }}
+              >
+                {PROFILE.heroSubheadline}
+              </p>
+
+              <div className="hero-reveal mt-9 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/projects"
+                  data-cursor-label="View Work"
+                  className="inline-flex items-center gap-2 border px-6 py-3 text-sm transition-transform hover:-translate-y-0.5"
+                  style={{
+                    borderColor: "var(--text-primary)",
+                    backgroundColor: "var(--text-primary)",
+                    color: "var(--bg-primary)",
+                  }}
+                >
+                  Explore My Work <ArrowUpRight size={15} />
+                </Link>
+                <Link
+                  to="/contact"
+                  className="border px-6 py-3 text-sm transition-colors hover:opacity-75"
+                  style={{ borderColor: "var(--border)" }}
+                >
+                  Get in Touch
+                </Link>
+                <div className="font-mono-label flex gap-6 pl-2 text-xs tracking-wider uppercase">
+                  <RollLink href={PROFILE.links.github} label="GitHub" external />
+                  <RollLink href={PROFILE.links.linkedin} label="LinkedIn" external />
+                </div>
+              </div>
+            </div>
+
+            {/* Right Hero Space: Live System Communication Trace */}
+            <aside className="hero-reveal">
+              <HeroSystemDialogue />
+            </aside>
+          </div>
+        </section>
+
+        {/* Full-Bleed Kinetic Marquee Band */}
+        <div
+          className="relative left-1/2 -ml-[50vw] w-screen overflow-hidden border-y py-4"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <div className="font-mono-label flex w-max animate-[marquee_34s_linear_infinite] text-xs tracking-widest uppercase opacity-75">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex shrink-0 items-center gap-8 pr-8">
+                {[
+                  "RAG Systems",
+                  "LangChain",
+                  "LangGraph",
+                  "LLM Orchestration",
+                  "Agentic Workflows",
+                  "Semantic Search",
+                  "Python",
+                  "FastAPI",
+                  "Django REST",
+                  "Elasticsearch",
+                  "Qdrant",
+                  "PostgreSQL",
+                  "Redis",
+                  "AWS Bedrock",
+                  "Docker",
+                  "Apache Airflow",
+                  "PyTorch",
+                  "Scikit-learn",
+                  "Computer Vision",
+                  "CI/CD",
+                ].map((item, i) => (
+                  <span key={`${dup}-${i}`} className="whitespace-nowrap">
+                    {item} ·
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Chapter 02: Scroll-Driven Flagship Walkthrough (Dealer360) */}
+        <section
+          id="walkthrough"
+          className="border-b py-20 md:py-28"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <div className="mb-12">
+            <p
+              className="font-mono-label mb-3 text-xs tracking-widest uppercase"
+              style={{ color: "var(--accent)" }}
+            >
+              01 / How I Build Systems — Dealer360 Walkthrough
+            </p>
+            <h2 className="font-serif-editorial text-4xl leading-tight sm:text-5xl">
+              Taking a conversational query from{" "}
+              <span className="italic">question</span> to validated{" "}
+              <span className="italic">analytics</span>.
+            </h2>
+          </div>
+
+          <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+            {/* Left: Scroll-triggered narrative steps */}
+            <div className="space-y-6">
+              {DEALER360_WALKTHROUGH.map((step, idx) => {
+                const isActive = walkthroughStep === idx;
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => setWalkthroughStep(idx)}
+                    className="walkthrough-step w-full border-l-2 py-4 pl-5 text-left transition-all duration-300"
+                    style={{
+                      borderColor: isActive ? "var(--accent)" : "var(--border)",
+                      opacity: isActive ? 1 : 0.45,
+                    }}
+                  >
+                    <span
+                      className="font-mono-label text-[11px] tracking-widest uppercase"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      {step.label}
+                    </span>
+                    <h3 className="font-serif-editorial mt-1 text-2xl sm:text-3xl">
+                      {step.title}
+                    </h3>
+                    <p
+                      className="mt-2 text-sm leading-relaxed"
+                      style={{ color: "var(--text-muted)" }}
+                    >
+                      {step.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Sticky interactive architecture diagram */}
+            <div className="lg:sticky lg:top-28">
+              <Dealer360WalkthroughSVG activeStep={walkthroughStep} />
+              <p
+                className="font-mono-label mt-3 text-[11px]"
+                style={{ color: "var(--text-muted)" }}
+              >
+                ACTIVE LAYER: {DEALER360_WALKTHROUGH[walkthroughStep]?.layerTag}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapter 03: Selected Projects (With 4 Custom Interactive SVGs) */}
+        <section
+          id="projects"
+          className="reveal-section border-b pt-20 pb-20 md:pt-20 md:pb-24"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p
+                className="font-mono-label mb-3 text-xs tracking-widest uppercase"
+                style={{ color: "var(--accent)" }}
+              >
+                02 / Selected Projects
+              </p>
+              <h2 className="font-serif-editorial text-4xl leading-none sm:text-5xl">
+                Selected <span className="italic">Projects</span>
+              </h2>
+            </div>
+            <p
+              className="font-mono-label text-xs"
+              style={{ color: "var(--text-muted)" }}
+            >
+              HOVER OR SELECT TO INSPECT VISUAL &amp; STACK
+            </p>
+          </div>
+
+          <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+            <div className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
+              {PROJECTS.map((project) => {
+                const isActive = activeProject.id === project.id;
+                return (
+                  <button
+                    key={project.id}
+                    data-cursor-label="Inspect"
+                    onMouseEnter={() => setActiveProject(project)}
+                    onClick={() => setActiveProject(project)}
+                    className="project-scroll-step group flex w-full items-center justify-between py-5 text-left transition-all duration-300"
+                    style={{
+                      borderColor: "var(--border)",
+                      opacity: isActive ? 1 : 0.45,
+                    }}
+                  >
+                    <div>
+                      <span
+                        className="font-mono-label text-xs"
+                        style={{ color: "var(--accent)" }}
+                      >
+                        {project.number} · {project.subtitle}
+                      </span>
+                      <h3 className="font-serif-editorial mt-1 text-2xl sm:text-3xl">
+                        {project.title}
+                      </h3>
+                    </div>
+                    <ArrowUpRight
+                      size={20}
+                      className={`transition-transform duration-300 ${
+                        isActive ? "translate-x-0.5 -translate-y-0.5" : ""
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="flex flex-col justify-between border p-6 md:p-8 lg:sticky lg:top-28"
+              style={{
+                borderColor: "var(--border)",
+                backgroundColor: "var(--bg-secondary)",
+              }}
+            >
+              <div>
+                <div className="mb-5">
+                  <ProjectVisual projectId={activeProject.id} />
+                </div>
+
+                <h3 className="font-serif-editorial text-2xl sm:text-3xl">
+                  {activeProject.title}
+                </h3>
+                <p
+                  className="mt-3 text-sm leading-relaxed sm:text-base"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {activeProject.summary}
+                </p>
+
+                <ul className="mt-5 space-y-1.5 text-sm">
+                  {activeProject.highlights.map((h) => (
+                    <li key={h}>— {h}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                {activeProject.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-mono-label border px-2.5 py-1 text-[11px]"
+                    style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapter 04: The Evolution (Scroll-Drawn Timeline + Philosophy) */}
+        <section
+          id="experience"
+          className="reveal-section border-b py-20 md:py-28"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <div className="grid gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+            <div>
+              <p
+                className="font-mono-label mb-3 text-xs tracking-widest uppercase"
+                style={{ color: "var(--accent)" }}
+              >
+                03 / The Evolution
+              </p>
+              <h2 className="font-serif-editorial mb-10 text-4xl leading-none sm:text-5xl">
+                From fundamentals to <span className="italic">production</span>.
+              </h2>
+
+              <div className="timeline-container relative pl-6">
+                <div
+                  className="absolute top-0 bottom-0 left-0 w-[1px]"
+                  style={{ backgroundColor: "var(--border)" }}
+                />
+                <div
+                  className="timeline-progress absolute top-0 bottom-0 left-0 w-[2px] origin-top"
+                  style={{ backgroundColor: "var(--accent)" }}
+                />
+
+                <div className="space-y-9">
+                  {EXPERIENCE.map((item) => (
+                    <div key={item.organization + item.role}>
+                      <p
+                        className="font-mono-label text-xs"
+                        style={{ color: "var(--text-muted)" }}
+                      >
+                        {item.period} · {item.location}
+                      </p>
+                      <h3 className="mt-1 text-lg font-medium">
+                        {item.role} —{" "}
+                        <span className="font-serif-editorial text-2xl italic">
+                          {item.organization}
+                        </span>
+                      </h3>
+                      <p
+                        className="mt-1.5 text-sm leading-relaxed"
+                        style={{ color: "var(--text-muted)" }}
+                      >
+                        {item.focus}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div
+                className="border p-6 md:p-8"
+                style={{
+                  borderColor: "var(--border)",
+                  backgroundColor: "var(--bg-secondary)",
+                }}
+              >
+                <p
+                  className="font-mono-label mb-3 text-xs tracking-widest uppercase"
+                  style={{ color: "var(--accent)" }}
+                >
+                  Engineering Philosophy
+                </p>
+                <p className="font-serif-editorial text-2xl leading-snug italic sm:text-3xl">
+                  &ldquo;{PROFILE.philosophy}&rdquo;
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapter 05: Closing / Contact */}
+        <section id="contact" className="reveal-section py-20 md:py-28">
+          <div className="grid gap-10 md:grid-cols-2">
+            <div>
+              <p
+                className="font-mono-label mb-3 text-xs tracking-widest uppercase"
+                style={{ color: "var(--accent)" }}
+              >
+                04 / Get In Touch
+              </p>
+              <h2 className="font-serif-editorial text-4xl leading-tight sm:text-5xl">
+                {CONTACT_COPY.heading}
+              </h2>
+            </div>
+
+            <div className="flex flex-col justify-end gap-4 md:items-end">
+              <p className="text-base" style={{ color: "var(--text-muted)" }}>
+                {CONTACT_COPY.subtext}
+              </p>
+              <div className="font-mono-label flex flex-wrap gap-6 text-sm uppercase">
+                <RollLink href={`mailto:${PROFILE.links.email}`} label="Email" />
+                <RollLink href={PROFILE.links.linkedin} label="LinkedIn" external />
+                <RollLink href={PROFILE.links.github} label="GitHub" external />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
