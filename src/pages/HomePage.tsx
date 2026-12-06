@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
@@ -8,6 +9,7 @@ import {
   HeroSystemDialogue,
   ProjectVisual,
 } from "../components/EngineeringVisuals";
+import { DraggableMarquee } from "../components/DraggableMarquee";
 import {
   CONTACT_COPY,
   EXPERIENCE,
@@ -44,6 +46,7 @@ function RollLink({
 
 export function HomePage() {
   const [activeProject, setActiveProject] = useState(PROJECTS[0]);
+  const [projectProgress, setProjectProgress] = useState(0);
   const [walkthroughStep, setWalkthroughStep] = useState(0);
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -86,15 +89,17 @@ export function HomePage() {
         });
       });
 
-      // Pin 02 / Selected Projects on desktop and traverse projects on scroll
+      // Pin 02 / Selected Projects on desktop and traverse projects smoothly on scroll
       if (!isMobile) {
         ScrollTrigger.create({
           trigger: "#projects",
           start: "top top",
           end: "+=1600",
           pin: true,
-          scrub: true,
+          anticipatePin: 1,
+          scrub: 0.6,
           onUpdate: (self) => {
+            setProjectProgress(self.progress);
             const idx = Math.min(
               PROJECTS.length - 1,
               Math.floor(self.progress * PROJECTS.length)
@@ -148,6 +153,23 @@ export function HomePage() {
 
           <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
+              <div className="hero-reveal mb-3 flex items-center gap-2">
+                <span
+                  className="font-mono-label text-[11px] italic"
+                  style={{ color: "var(--text-muted)", opacity: 0.75 }}
+                >
+                  // not just an API wrapper, I promise
+                </span>
+                {/* <svg width="26" height="14" viewBox="0 0 26 14" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 3 C10 2, 16 6, 22 11 M17 11 L23 12 L22 6"
+                    stroke="var(--accent)"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg> */}
+              </div>
               <h1 className="hero-reveal font-serif-editorial text-5xl leading-[1.02] font-normal tracking-tight sm:text-7xl">
                 Hi, I&apos;m <span className="italic">Abhinav</span>. I build AI systems and backend software.
               </h1>
@@ -192,44 +214,8 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* Full-Bleed Kinetic Marquee Band */}
-        <div
-          className="relative left-1/2 -ml-[50vw] w-screen overflow-hidden border-y py-4"
-          style={{ borderColor: "var(--border)" }}
-        >
-          <div className="font-mono-label flex w-max animate-[marquee_34s_linear_infinite] text-xs tracking-widest uppercase opacity-75">
-            {[0, 1].map((dup) => (
-              <div key={dup} className="flex shrink-0 items-center gap-8 pr-8">
-                {[
-                  "RAG Systems",
-                  "LangChain",
-                  "LangGraph",
-                  "LLM Orchestration",
-                  "Agentic Workflows",
-                  "Semantic Search",
-                  "Python",
-                  "FastAPI",
-                  "Django REST",
-                  "Elasticsearch",
-                  "Qdrant",
-                  "PostgreSQL",
-                  "Redis",
-                  "AWS Bedrock",
-                  "Docker",
-                  "Apache Airflow",
-                  "PyTorch",
-                  "Scikit-learn",
-                  "Computer Vision",
-                  "CI/CD",
-                ].map((item, i) => (
-                  <span key={`${dup}-${i}`} className="whitespace-nowrap">
-                    {item} ·
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Full-Bleed Draggable Kinetic Marquee Band */}
+        <DraggableMarquee />
 
         {/* Chapter 02: How I Build Scalable AI Systems */}
         <section
@@ -244,10 +230,18 @@ export function HomePage() {
             >
               01 / How I Build Scalable AI Systems
             </p>
-            <h2 className="font-serif-editorial text-4xl leading-tight sm:text-5xl">
-              From <span className="italic">evals</span> and guardrails to{" "}
-              <span className="italic">predictable</span> production latency.
-            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <h2 className="font-serif-editorial text-4xl leading-tight sm:text-5xl">
+                From <span className="italic">evals</span> and guardrails to{" "}
+                <span className="italic">predictable</span> production latency.
+              </h2>
+              <span
+                className="font-mono-label text-[11px] italic"
+                style={{ color: "var(--text-muted)", opacity: 0.7 }}
+              >
+                // because &ldquo;it worked on my laptop&rdquo; doesn&apos;t scale
+              </span>
+            </div>
           </div>
 
           <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
@@ -302,30 +296,52 @@ export function HomePage() {
         {/* Chapter 03: Selected Projects (With 4 Custom Interactive SVGs) */}
         <section
           id="projects"
-          className="reveal-section border-b pt-20 pb-20 md:pt-20 md:pb-24"
+          className="reveal-section border-b pt-20 pb-8 md:pt-20 md:pb-10"
           style={{ borderColor: "var(--border)" }}
         >
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p
-                className="font-mono-label mb-3 text-xs tracking-widest uppercase"
+                className="font-mono-label mb-1.5 text-[11px] tracking-widest uppercase"
                 style={{ color: "var(--accent)" }}
               >
                 02 / Selected Projects
               </p>
-              <h2 className="font-serif-editorial text-4xl leading-none sm:text-5xl">
+              <h2 className="font-serif-editorial text-3xl leading-none sm:text-4xl">
                 Selected <span className="italic">Projects</span>
               </h2>
+              <p
+                className="font-mono-label mt-1.5 text-[11px] italic"
+                style={{ color: "var(--text-muted)", opacity: 0.7 }}
+              >
+                // things that survived past a weekend idea
+              </p>
             </div>
-            <p
-              className="font-mono-label text-xs"
-              style={{ color: "var(--text-muted)" }}
-            >
-              HOVER OR SELECT TO INSPECT VISUAL &amp; STACK
-            </p>
+            <div className="flex flex-col items-end gap-1.5">
+              <p
+                className="font-mono-label text-[11px]"
+                style={{ color: "var(--text-muted)" }}
+              >
+                SCROLL, HOVER OR CLICK TO INSPECT ({activeProject.number} / 0{PROJECTS.length})
+              </p>
+              <div
+                className="h-[2px] w-48 overflow-hidden"
+                style={{ backgroundColor: "var(--border)" }}
+              >
+                <div
+                  className="h-full transition-transform duration-150 ease-out"
+                  style={{
+                    width: "100%",
+                    backgroundColor: "var(--accent)",
+                    transformOrigin: "left",
+                    transform: `scaleX(${Math.max(0.08, projectProgress)})`,
+                  }}
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+          <div className="grid items-start gap-8 lg:grid-cols-[0.82fr_1.18fr]">
             <div className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
               {PROJECTS.map((project) => {
                 const isActive = activeProject.id === project.id;
@@ -335,7 +351,7 @@ export function HomePage() {
                     to={`/projects/${project.id}`}
                     data-cursor-label="Read Story"
                     onMouseEnter={() => setActiveProject(project)}
-                    className="project-scroll-step group flex w-full items-center justify-between py-5 text-left transition-all duration-300"
+                    className="project-scroll-step group flex w-full items-center justify-between py-3.5 text-left transition-all duration-300"
                     style={{
                       borderColor: "var(--border)",
                       opacity: isActive ? 1 : 0.45,
@@ -343,18 +359,18 @@ export function HomePage() {
                   >
                     <div>
                       <span
-                        className="font-mono-label text-xs"
+                        className="font-mono-label text-[10px]"
                         style={{ color: "var(--accent)" }}
                       >
                         {project.number} · {project.subtitle}
                       </span>
-                      <h3 className="font-serif-editorial mt-1 text-2xl sm:text-3xl">
+                      <h3 className="font-serif-editorial mt-0.5 text-xl sm:text-2xl">
                         {project.title}
                       </h3>
                     </div>
                     <ArrowUpRight
-                      size={20}
-                      className={`transition-transform duration-300 ${
+                      size={18}
+                      className={`shrink-0 transition-transform duration-300 ${
                         isActive ? "translate-x-0.5 -translate-y-0.5" : ""
                       }`}
                     />
@@ -364,40 +380,48 @@ export function HomePage() {
             </div>
 
             <div
-              className="flex flex-col justify-between border p-6 md:p-8 lg:sticky lg:top-28"
+              className="flex flex-col justify-between border p-5 md:p-6"
               style={{
                 borderColor: "var(--border)",
                 backgroundColor: "var(--bg-secondary)",
               }}
             >
-              <div>
-                <div className="mb-5">
-                  <ProjectVisual projectId={activeProject.id} />
-                </div>
-
-                <h3 className="font-serif-editorial text-2xl sm:text-3xl">
-                  {activeProject.title}
-                </h3>
-                <p
-                  className="mt-3 text-sm leading-relaxed sm:text-base"
-                  style={{ color: "var(--text-muted)" }}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeProject.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: "easeOut" }}
                 >
-                  {activeProject.summary}
-                </p>
+                  <div className="mb-4 [&_svg]:max-h-[195px] [&_svg]:w-full">
+                    <ProjectVisual projectId={activeProject.id} />
+                  </div>
 
-                <ul className="mt-5 space-y-1.5 text-sm">
-                  {activeProject.highlights.map((h) => (
-                    <li key={h}>— {h}</li>
-                  ))}
-                </ul>
-              </div>
+                  <h3 className="font-serif-editorial text-xl sm:text-2xl">
+                    {activeProject.title}
+                  </h3>
+                  <p
+                    className="mt-2 text-xs leading-relaxed sm:text-sm"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    {activeProject.summary}
+                  </p>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
+                  <ul className="mt-3 space-y-1 text-xs">
+                    {activeProject.highlights.slice(0, 3).map((h) => (
+                      <li key={h}>— {h}</li>
+                    ))}
+                  </ul>
+                </motion.div>
+              </AnimatePresence>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
                   {activeProject.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="font-mono-label border px-2.5 py-1 text-[11px]"
+                      className="font-mono-label border px-2 py-0.5 text-[10px]"
                       style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
                     >
                       {tech}
@@ -406,10 +430,10 @@ export function HomePage() {
                 </div>
                 <Link
                   to={`/projects/${activeProject.id}`}
-                  className="font-mono-label inline-flex items-center gap-1.5 border px-3.5 py-1.5 text-xs uppercase transition-opacity hover:opacity-75"
+                  className="font-mono-label inline-flex items-center gap-1.5 border px-3 py-1 text-[11px] uppercase transition-opacity hover:opacity-75"
                   style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
                 >
-                  Read Story <ArrowUpRight size={14} />
+                  Read Story <ArrowUpRight size={13} />
                 </Link>
               </div>
             </div>
@@ -488,6 +512,12 @@ export function HomePage() {
                 <p className="font-serif-editorial text-2xl leading-snug italic sm:text-3xl">
                   &ldquo;{PROFILE.philosophy}&rdquo;
                 </p>
+                <p
+                  className="font-mono-label mt-4 text-[11px]"
+                  style={{ color: "var(--text-muted)", opacity: 0.7 }}
+                >
+                  // learned after debugging one too many silent 200 OKs
+                </p>
               </div>
             </div>
           </div>
@@ -512,6 +542,12 @@ export function HomePage() {
               <p className="text-base" style={{ color: "var(--text-muted)" }}>
                 {CONTACT_COPY.subtext}
               </p>
+              <span
+                className="font-mono-label text-[11px] italic"
+                style={{ color: "var(--text-muted)", opacity: 0.7 }}
+              >
+                // no automated AI SDR will reply — just me
+              </span>
               <div className="font-mono-label flex flex-wrap gap-6 text-sm uppercase">
                 <RollLink href={`mailto:${PROFILE.links.email}`} label="Email" />
                 <RollLink href={PROFILE.links.linkedin} label="LinkedIn" external />

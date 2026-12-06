@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Shuffle } from "lucide-react";
 import { ThemeProvider } from "./context/ThemeContext";
+import { BootPreloader } from "./components/BootPreloader";
 import { CustomCursor } from "./components/CustomCursor";
 import { Navbar } from "./components/Navbar";
 import { RouteTransition } from "./components/RouteTransition";
@@ -60,7 +61,7 @@ function QuickPaletteToggle() {
     <button
       onClick={applyRandomPalette}
       aria-label="Switch to a random color palette"
-      className="font-mono-label fixed right-5 bottom-5 z-40 flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs tracking-wider uppercase shadow-md backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+      className="font-mono-label fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs tracking-wider uppercase shadow-md backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
       style={{
         borderColor: "var(--border)",
         backgroundColor: "color-mix(in srgb, var(--bg-secondary) 92%, transparent)",
@@ -78,6 +79,7 @@ function App() {
     <ThemeProvider>
       <BrowserRouter>
         <div className="min-h-screen grain-overlay selection:bg-[#84917A]/30">
+          <BootPreloader />
           <CustomCursor />
           <Navbar />
           <QuickPaletteToggle />

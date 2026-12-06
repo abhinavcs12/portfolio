@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { AmbientAudioToggle } from "./AmbientAudioToggle";
 
 const NAV_ITEMS = [
@@ -66,6 +66,18 @@ export function Navbar() {
               )}
             </NavLink>
           ))}
+          <a
+            href="/Abhinav_Singh_Kushwaha_Resume.pdf"
+            download="Abhinav_Singh_Kushwaha_Resume.pdf"
+            className="font-mono-label inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] tracking-wider uppercase transition-opacity hover:opacity-80"
+            style={{
+              borderColor: "var(--accent)",
+              color: "var(--text-primary)",
+            }}
+          >
+            <Download size={12} style={{ color: "var(--accent)" }} />
+            Resume
+          </a>
           <AmbientAudioToggle />
         </nav>
 
@@ -110,6 +122,16 @@ export function Navbar() {
                 <span>{item.label}</span>
               </NavLink>
             ))}
+            <a
+              href="/Abhinav_Singh_Kushwaha_Resume.pdf"
+              download="Abhinav_Singh_Kushwaha_Resume.pdf"
+              onClick={() => setMenuOpen(false)}
+              className="mt-2 inline-flex w-fit items-center gap-2 border px-4 py-2 font-mono-label text-xs uppercase"
+              style={{ borderColor: "var(--accent)" }}
+            >
+              <Download size={13} style={{ color: "var(--accent)" }} />
+              Download Resume
+            </a>
           </div>
         </nav>
       )}

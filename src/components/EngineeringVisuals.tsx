@@ -225,6 +225,12 @@ export function HeroSystemDialogue() {
           {scenario.output}
         </span>
       </div>
+      <p
+        className="font-mono-label mt-2 text-right text-[9.5px] italic"
+        style={{ color: "var(--text-muted)", opacity: 0.65 }}
+      >
+        // 0% magic, just clean interfaces talking nicely
+      </p>
     </div>
   );
 }
@@ -372,7 +378,7 @@ export function Dealer360WalkthroughSVG({ activeStep = 0 }: { activeStep?: numbe
           </text>
           <path d="M78 88 V126" stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="signal-pulse" />
           <rect x="22" y="44" width="112" height="44" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />
-          <text x="78" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">TEXT / VISION / AUDIO</text>
+          <text x="78" y="64" textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[9px]">TEXT-VISION-AUDIO</text>
           <text x="78" y="77" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">MULTI-MODAL INPUT</text>
 
           <rect x="22" y="126" width="112" height="48" rx="3" fill="var(--bg-primary)" stroke="var(--svg-stroke)" />

@@ -1,53 +1,97 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
+const AUDIO_SRC = "/audio/music.mp3";
+
 export function AmbientAudioToggle() {
   const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
+  const sourceConnectedRef = useRef(false);
+
+  const startSynthFallback = async () => {
+    if (!ctxRef.current) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      const ctx = new AudioCtx();
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(340, ctx.currentTime);
+
+      const freqs = [65.41, 98.0, 146.83, 164.81];
+      freqs.forEach((f) => {
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, ctx.currentTime);
+        osc.connect(filter);
+        osc.start();
+      });
+
+      filter.connect(masterGain);
+      masterGain.connect(ctx.destination);
+      ctxRef.current = ctx;
+      gainRef.current = masterGain;
+    }
+
+    if (ctxRef.current.state === "suspended") {
+      await ctxRef.current.resume();
+    }
+    if (gainRef.current && ctxRef.current) {
+      gainRef.current.gain.exponentialRampToValueAtTime(
+        0.045,
+        ctxRef.current.currentTime + 0.8
+      );
+    }
+  };
 
   const toggleAudio = async () => {
     if (!playing) {
-      if (!ctxRef.current) {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        const ctx = new AudioCtx();
-        const masterGain = ctx.createGain();
-        masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      try {
+        if (!audioRef.current) {
+          const el = new Audio(AUDIO_SRC);
+          el.loop = true;
+          el.playbackRate = 0.88; // Slightly slower, warmer ambient feel
+          el.volume = 0.24;
+          audioRef.current = el;
+        }
 
-        const filter = ctx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(340, ctx.currentTime);
+        if (!sourceConnectedRef.current && audioRef.current) {
+          const AudioCtx =
+            window.AudioContext ||
+            (window as unknown as { webkitAudioContext: typeof AudioContext })
+              .webkitAudioContext;
+          const ctx = ctxRef.current ?? new AudioCtx();
+          ctxRef.current = ctx;
+          if (ctx.state === "suspended") await ctx.resume();
 
-        // Warm soothing ambient chord (C2, G2, D3, E3)
-        const freqs = [65.41, 98.0, 146.83, 164.81];
-        freqs.forEach((f) => {
-          const osc = ctx.createOscillator();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f, ctx.currentTime);
-          osc.connect(filter);
-          osc.start();
-        });
+          const src = ctx.createMediaElementSource(audioRef.current);
+          const lowpass = ctx.createBiquadFilter();
+          lowpass.type = "lowpass";
+          lowpass.frequency.setValueAtTime(1200, ctx.currentTime);
 
-        filter.connect(masterGain);
-        masterGain.connect(ctx.destination);
-        ctxRef.current = ctx;
-        gainRef.current = masterGain;
+          src.connect(lowpass);
+          lowpass.connect(ctx.destination);
+          sourceConnectedRef.current = true;
+        } else if (ctxRef.current?.state === "suspended") {
+          await ctxRef.current.resume();
+        }
+
+        await audioRef.current.play();
+        setPlaying(true);
+      } catch {
+        await startSynthFallback();
+        setPlaying(true);
       }
-
-      if (ctxRef.current.state === "suspended") {
-        await ctxRef.current.resume();
-      }
-      if (gainRef.current && ctxRef.current) {
-        gainRef.current.gain.exponentialRampToValueAtTime(
-          0.045,
-          ctxRef.current.currentTime + 0.8
-        );
-      }
-      setPlaying(true);
     } else {
+      if (audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+      }
       if (gainRef.current && ctxRef.current) {
         gainRef.current.gain.exponentialRampToValueAtTime(
           0.0001,
@@ -60,6 +104,10 @@ export function AmbientAudioToggle() {
 
   useEffect(() => {
     return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
       if (ctxRef.current) {
         ctxRef.current.close().catch(() => {});
       }
