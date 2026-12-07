@@ -2,14 +2,14 @@
 
 :root,
 .theme-ivory {
-  --bg-primary: #071b2b;
-  --bg-secondary: #0d273c;
-  --text-primary: #eeeeee;
-  --text-muted: #b9e4e8;
-  --accent: #167d8d;
-  --border: rgba(185, 228, 232, 0.22);
-  --svg-node: #0d273c;
-  --svg-stroke: #167d8d;
+  --bg-primary: #f4f1ea;
+  --bg-secondary: #eae5da;
+  --text-primary: #1c201b;
+  --text-muted: #5a5e57;
+  --accent: #b85d43;
+  --border: #d6d1c6;
+  --svg-node: #eae5da;
+  --svg-stroke: #b85d43;
 }
 
 .theme-dark {
@@ -110,6 +110,52 @@ body {
   to {
     clip-path: circle(150% at 50% 0%);
   }
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.caret-blink {
+  animation: caret-blink 0.9s step-end infinite;
+}
+
+@keyframes flip-words {
+  10% {
+    transform: translateY(-112%);
+  }
+  25% {
+    transform: translateY(-100%);
+  }
+  35% {
+    transform: translateY(-212%);
+  }
+  50% {
+    transform: translateY(-200%);
+  }
+  60% {
+    transform: translateY(-312%);
+  }
+  75% {
+    transform: translateY(-300%);
+  }
+  85% {
+    transform: translateY(-412%);
+  }
+  100% {
+    transform: translateY(-400%);
+  }
+}
+
+.animate-flip-words {
+  animation: flip-words 8s infinite;
 }
 
 @keyframes marquee {

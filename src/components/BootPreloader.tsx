@@ -6,8 +6,7 @@ const GREETINGS = [
   "Hello",
   "Bonjour",
   "Hola",
-  "こんにちは",
-  "Namaste",
+  "こんにちは"
 ];
 
 export function BootPreloader() {

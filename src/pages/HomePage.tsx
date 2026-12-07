@@ -9,7 +9,8 @@ import {
   HeroSystemDialogue,
   ProjectVisual,
 } from "../components/EngineeringVisuals";
-import { DraggableMarquee } from "../components/DraggableMarquee";
+import { TextLoop } from "../components/TextLoop";
+import { TextFlip } from "../components/TextFlip";
 import {
   CONTACT_COPY,
   EXPERIENCE,
@@ -48,7 +49,54 @@ export function HomePage() {
   const [activeProject, setActiveProject] = useState(PROJECTS[0]);
   const [projectProgress, setProjectProgress] = useState(0);
   const [walkthroughStep, setWalkthroughStep] = useState(0);
+  const [typedName, setTypedName] = useState("");
+  const [showOops, setShowOops] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setTypedName("Abhinav");
+      return;
+    }
+
+    let cancelled = false;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    const typeText = async (target: string, speed = 80) => {
+      for (let i = 1; i <= target.length; i++) {
+        if (cancelled) return;
+        setTypedName(target.slice(0, i));
+        await sleep(speed);
+      }
+    };
+
+    const eraseText = async (from: string, speed = 45) => {
+      for (let i = from.length - 1; i >= 0; i--) {
+        if (cancelled) return;
+        setTypedName(from.slice(0, i));
+        await sleep(speed);
+      }
+    };
+
+    const runSequence = async () => {
+      await sleep(2150);
+      await typeText("Abhinav", 85);
+      await sleep(1000); // Keep Abhinav for 2 sec
+      await eraseText("Abhinav", 45);
+      await typeText("Bond, James Bond", 65);
+      await sleep(2970); // Keep Bond, James Bond for 4 sec
+      if (!cancelled) setShowOops(true);
+      await eraseText("Bond, James Bond", 115); // Erase slowly
+      if (!cancelled) setShowOops(false);
+      await typeText("Abhinav", 85);
+    };
+
+    runSequence();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -134,7 +182,7 @@ export function HomePage() {
       <main className="mx-auto max-w-7xl px-6 md:px-10">
         {/* Chapter 01: Opening Hook (Hero) */}
         <section
-          className="pt-24 pb-16 md:pt-28 md:pb-24"
+          className="pt-24 pb-8 md:pt-28 md:pb-10"
         >
           <div className="hero-reveal flex items-center justify-between">
             <p
@@ -171,7 +219,33 @@ export function HomePage() {
                 </svg> */}
               </div>
               <h1 className="hero-reveal font-serif-editorial text-5xl leading-[1.02] font-normal tracking-tight sm:text-7xl">
-                Hi, I&apos;m <span className="italic">Abhinav</span>. I build AI systems and backend software.
+                Hi, I&apos;m{" "}
+                <span className="relative inline-block italic" style={{ color: "var(--accent)" }}>
+                  {showOops && (
+                    <span
+                      className="font-mono-label absolute -top-9 right-0 rounded-xl border-2 px-2.5 py-0.5 text-xs font-semibold not-italic shadow-sm"
+                      style={{
+                        backgroundColor: "var(--bg-primary)",
+                        borderColor: "var(--text-primary)",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      Oops !!
+                      <span
+                        className="absolute -bottom-1.5 left-4 h-2.5 w-2.5 rotate-45 border-r-2 border-b-2"
+                        style={{
+                          backgroundColor: "var(--bg-primary)",
+                          borderColor: "var(--text-primary)",
+                        }}
+                      />
+                    </span>
+                  )}
+                  {typedName}
+                  <span className="caret-blink font-mono-label text-[0.75em] font-normal not-italic">
+                    |
+                  </span>
+                </span>
+                <br />I build <TextFlip />
               </h1>
               <p
                 className="hero-reveal mt-6 max-w-2xl text-lg leading-relaxed md:text-xl"
@@ -214,8 +288,31 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* Full-Bleed Draggable Kinetic Marquee Band */}
-        <DraggableMarquee />
+        {/* Full-Bleed ReactBits TextLoop Band */}
+        <div className="relative left-1/2 -ml-[50vw] w-screen">
+          <TextLoop
+            text="RAG SYSTEMS ✦ LANGCHAIN ✦ LANGGRAPH ✦ FASTAPI ✦ QDRANT ✦ ELASTICSEARCH ✦ AWS BEDROCK ✦ APACHE AIRFLOW ✦ PYTORCH ✦ DOCKER"
+            shape="wave"
+            speed={75}
+            curviness={24}
+            fontSize={22}
+            fontWeight={600}
+            ribbon
+            ribbonColor="#1C201B"
+            ribbonWidth={52}
+            color="#F4F1EA"
+            draggable
+            pauseOnHover
+          />
+          <div className="mx-auto -mt-5 flex max-w-7xl justify-end px-6 md:px-10">
+            <span
+              className="font-mono-label inline-block -rotate-1 text-[11px] italic"
+              style={{ color: "var(--accent)" }}
+            >
+              I swear you can move it !! 👆
+            </span>
+          </div>
+        </div>
 
         {/* Chapter 02: How I Build Scalable AI Systems */}
         <section
