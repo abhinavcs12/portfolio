@@ -1003,10 +1003,128 @@ export function BioAcousticFFTSVG() {
   );
 }
 
+const D360_X = [8, 190, 372, 554];
+const D360_W = 156;
+
+const D360_COLUMNS = [
+  {
+    tag: "01 · ASK",
+    footer: "1,000+ USERS",
+    boxes: [
+      { title: "NL QUESTION", sub: "Plain-English metric request" },
+      { title: "FASTAPI GATEWAY", sub: "Auth · rate limit · sessions" },
+      { title: "RBAC · 7 LEVELS", sub: "Org-scoped row & field access" },
+      { title: "REDIS CACHE", sub: "Repeat questions served fast" },
+    ],
+  },
+  {
+    tag: "02 · RETRIEVE",
+    footer: "250+ KPIs INDEXED",
+    boxes: [
+      { title: "EMBEDDINGS", sub: "Question → vector" },
+      { title: "QDRANT", sub: "KPI & schema definitions" },
+      { title: "LANGCHAIN RAG", sub: "Context-aware prompt build" },
+    ],
+  },
+  {
+    tag: "03 · GENERATE",
+    footer: "−40% TOKEN COST",
+    boxes: [
+      { title: "AWS BEDROCK · CLAUDE", sub: "Writes Elasticsearch DSL" },
+      { title: "MODEL ROUTER", sub: "Fast vs. complex by query" },
+      { title: "AST VALIDATOR", sub: "Checks DSL before execution" },
+    ],
+  },
+  {
+    tag: "04 · EXECUTE",
+    footer: "500+ QUERIES / DAY",
+    boxes: [
+      { title: "ELASTICSEARCH", sub: "Runs the validated query" },
+      { title: "AIRFLOW ETL", sub: "Watermark incremental sync" },
+      { title: "SALESFORCE CRM", sub: "Multi-table joins" },
+    ],
+  },
+];
+
+export function Dealer360PipelineSVG() {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !svgRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.to(".d360-pulse", { strokeDashoffset: -48, duration: 2.2, repeat: -1, ease: "none" });
+    }, svgRef);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div className="w-full border p-3 md:p-4" style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-primary)" }}>
+      <svg ref={svgRef} viewBox="0 0 720 320" className="h-auto w-full" fill="none" aria-hidden="true">
+        {D360_COLUMNS.map((col, ci) => {
+          const x0 = D360_X[ci];
+          return (
+            <g key={col.tag}>
+              <rect x={x0} y="10" width={D360_W} height="268" rx="4" stroke="var(--accent)" strokeDasharray="3 3" />
+              <text x={x0 + 10} y="26" fill="var(--accent)" className="font-mono-label text-[8px]">
+                {col.tag}
+              </text>
+
+              {col.boxes.map((b, bi) => {
+                const y = 42 + bi * 52;
+                return (
+                  <g key={b.title}>
+                    {bi > 0 && (
+                      <path
+                        d={`M${x0 + 78} ${y - 12} V${y}`}
+                        stroke="var(--svg-stroke)"
+                        strokeWidth="1.2"
+                        strokeDasharray="4 4"
+                        className="d360-pulse"
+                      />
+                    )}
+                    <rect x={x0 + 12} y={y} width="132" height="40" rx="3" fill="var(--bg-secondary)" stroke="var(--svg-stroke)" />
+                    <text x={x0 + 78} y={y + 17} textAnchor="middle" fill="var(--text-primary)" className="font-mono-label text-[8.5px]">
+                      {b.title}
+                    </text>
+                    <text x={x0 + 78} y={y + 30} textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[6.8px]">
+                      {b.sub}
+                    </text>
+                  </g>
+                );
+              })}
+
+              <rect x={x0 + 12} y="252" width="132" height="18" rx="2" stroke="var(--border)" />
+              <text x={x0 + 78} y="264" textAnchor="middle" fill="var(--accent)" className="font-mono-label text-[7.5px]">
+                {col.footer}
+              </text>
+            </g>
+          );
+        })}
+
+        {[0, 1, 2].map((i) => {
+          const x1 = D360_X[i] + D360_W;
+          const x2 = D360_X[i + 1];
+          return (
+            <g key={`arrow-${i}`}>
+              <path d={`M${x1} 114 H${x2 - 6}`} stroke="var(--svg-stroke)" strokeWidth="1.2" strokeDasharray="4 4" className="d360-pulse" />
+              <polygon points={`${x2},114 ${x2 - 6},111 ${x2 - 6},117`} fill="var(--svg-stroke)" />
+            </g>
+          );
+        })}
+
+        <text x="360" y="304" textAnchor="middle" fill="var(--text-muted)" className="font-mono-label text-[7.5px]">
+          OUTPUT → VALIDATED ANSWER · 85% SELF-SERVICE ADOPTION IN 4 MONTHS
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 export function ProjectVisual({ projectId }: { projectId: ProjectItem["id"] }) {
   switch (projectId) {
     case "dealer360":
-      return <Dealer360WalkthroughSVG activeStep={2} />;
+      return <Dealer360PipelineSVG />;
     case "vehicle-threat-detection":
       return <VehicleVisionSVG />;
     case "autonomous-driving":
