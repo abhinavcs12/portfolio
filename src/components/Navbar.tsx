@@ -30,11 +30,6 @@ export function Navbar() {
           className="font-mono-label flex items-center gap-2.5 text-[11px] tracking-widest uppercase"
           style={{ color: "var(--text-muted)" }}
         >
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: "var(--accent)" }}
-          />
-          <span>Portfolio &apos;26</span>
         </NavLink>
 
         {/* Desktop Nav */}

@@ -100,21 +100,21 @@ export function HomePage() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const isBelowLg = window.matchMedia("(max-width: 1023px)").matches;
     if (reduced || !pageRef.current) return;
 
     const ctx = gsap.context(() => {
       gsap.from(".hero-reveal", {
-        y: isMobile ? 16 : 26,
+        y: isBelowLg ? 16 : 26,
         opacity: 0,
-        duration: isMobile ? 0.5 : 0.75,
+        duration: isBelowLg ? 0.5 : 0.75,
         stagger: 0.08,
         ease: "power3.out",
       });
 
       gsap.utils.toArray<HTMLElement>(".reveal-section").forEach((section) => {
         gsap.from(section, {
-          y: isMobile ? 16 : 32,
+          y: isBelowLg ? 16 : 32,
           opacity: 0,
           duration: 0.65,
           ease: "power2.out",
@@ -126,7 +126,7 @@ export function HomePage() {
         });
       });
 
-      // Scroll-driven Dealer360 walkthrough steps
+      // Scroll-driven walkthrough steps
       gsap.utils.toArray<HTMLElement>(".walkthrough-step").forEach((el, idx) => {
         ScrollTrigger.create({
           trigger: el,
@@ -137,8 +137,8 @@ export function HomePage() {
         });
       });
 
-      // Pin 02 / Selected Projects on desktop and traverse projects smoothly on scroll
-      if (!isMobile) {
+      // Pin 02 / Selected Projects on desktop (lg+) and traverse projects smoothly on scroll
+      if (!isBelowLg) {
         ScrollTrigger.create({
           trigger: "#projects",
           start: "top top",

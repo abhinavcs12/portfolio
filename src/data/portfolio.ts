@@ -14,6 +14,8 @@ export interface ProjectItem {
   story: {
     origin: string;
     need: string;
+    responsibility: string;
+    challenges: string;
     architecture: string[];
     impact: string;
   };
@@ -127,14 +129,18 @@ export const PROJECTS: ProjectItem[] = [
         "Business teams across regional dealerships needed answers from operational metrics without waiting days for manual SQL or dashboard requests.",
       need:
         "Traditional BI dashboards couldn't anticipate ad-hoc questions, while letting an LLM write raw database queries directly posed serious security and accuracy risks.",
+      responsibility:
+        "Owned the end-to-end RAG backend, Qdrant schema indexing, FastAPI service layer, AST query validation, 7-level RBAC enforcement, Redis caching, and Airflow ETL pipeline optimization.",
+      challenges:
+        "Balancing response latency and token cost across 250+ dynamic KPIs while guaranteeing zero-trust query safety across 7 organizational levels.",
       architecture: [
         "Indexed business metric definitions and schema context inside Qdrant for semantic retrieval.",
-        "Orchestrated prompt context and model routing via LangChain and AWS Bedrock.",
-        "Built deterministic query validation and role-based access enforcement before executing anything on Elasticsearch.",
-        "Added Redis caching and Airflow-driven incremental data syncs to keep query latency low and metrics current.",
+        "Orchestrated prompt context and model routing (Claude-3-Sonnet for simple queries, Claude-3-Opus for complex analysis) via LangChain and AWS Bedrock.",
+        "Built deterministic AST query validation and 7-level RBAC enforcement before executing anything on Elasticsearch.",
+        "Added Redis caching and Airflow watermark-based incremental data syncs from Salesforce CRM to keep latency low and metrics current.",
       ],
       impact:
-        "Turned multi-day manual reporting requests into self-service conversational analytics with strict access boundaries.",
+        "Eliminated 2–3 day manual metric request workflows—serving 1,000+ users, 500+ daily queries, 85% self-service adoption in 4 months, and 40% lower average token cost.",
     },
   },
   {
@@ -155,12 +161,16 @@ export const PROJECTS: ProjectItem[] = [
         "During my internship at IBM, I worked on two distinct real-world computer vision systems operating on live video streams.",
       need:
         "Highway toll systems needed automated vehicle categorization (LMV, SMV, Mid-Truck) for accurate counting and pricing, while indoor facilities needed proactive detection of security threats rather than passive recording.",
+      responsibility:
+        "Developed both the traffic-stream vehicle classification model and the indoor security threat detection module with automated alerting.",
+      challenges:
+        "Maintaining reliable classification accuracy across varying vehicle sizes and camera angles while keeping indoor threat detection responsive.",
       architecture: [
-        "Built a traffic-stream classification pipeline to distinguish vehicle classes reliably across varying lighting and frame angles.",
-        "Developed an independent indoor surveillance inference module focused on identifying weapon threats and triggering automated alerts.",
+        "Built a traffic-stream classification pipeline to distinguish LMV, SMV, and Mid-Truck classes reliably across varying lighting and frame angles.",
+        "Developed an independent indoor surveillance inference module focused on identifying crowd violence and weapon threats with automated alerts.",
       ],
       impact:
-        "Demonstrated how focused vision pipelines can automate both operational toll classification and real-time security alerting.",
+        "Achieved 92% classification accuracy on traffic streams and delivered an automated indoor threat alerting module.",
     },
   },
   {
@@ -181,12 +191,16 @@ export const PROJECTS: ProjectItem[] = [
         "As my B.Tech capstone project, I wanted to understand how embodied agents perceive an environment and make steering decisions in real time.",
       need:
         "Testing navigation algorithms safely requires a controllable physics environment where sensor inputs, obstacles, and reward signals can be iterated rapidly.",
+      responsibility:
+        "Designed the Unity simulation courses, sensor feedback setup, and ML training loop for autonomous navigation and collision avoidance.",
+      challenges:
+        "Tuning obstacle avoidance and pathfinding efficiency across complex simulated physics courses without erratic steering.",
       architecture: [
         "Constructed multi-obstacle driving courses inside Unity Engine with simulated physics.",
         "Equipped the vehicle agent with directional raycast sensors to perceive surrounding obstacles and train collision-free pathfinding.",
       ],
       impact:
-        "Gained hands-on experience connecting spatial sensor feedback to continuous ML control loops.",
+        "Achieved reliable autonomous navigation and collision avoidance across complex simulated courses.",
     },
   },
   {
@@ -207,12 +221,16 @@ export const PROJECTS: ProjectItem[] = [
         "Most speech emotion models depend on transcribed words. I wanted to explore whether raw acoustic physics alone carries enough signal to classify emotional states across species.",
       need:
         "Removing linguistic dependence allows emotion analysis to work across languages—and even across non-human vocalizations like dogs, cats, and birds.",
+      responsibility:
+        "Built the audio preprocessing, FFT spectral feature extraction pipeline, and KNN classification workflow in Python.",
+      challenges:
+        "Extracting consistent spectral features across species with vastly different frequency ranges and vocal characteristics.",
       architecture: [
         "Processed raw audio waveforms using Librosa and Fast Fourier Transform (FFT) to extract spectral and frequency-domain features.",
-        "Trained Scikit-learn classifiers on those acoustic signatures to distinguish emotional states purely from sound.",
+        "Trained Scikit-learn KNN classifiers on those acoustic signatures to distinguish emotional states purely from sound.",
       ],
       impact:
-        "Validated that frequency-domain feature extraction can capture emotional cues independently of spoken language.",
+        "Validated that frequency-domain feature extraction can classify emotional states across humans, dogs, cats, and birds without linguistic dependence.",
     },
   },
 ];

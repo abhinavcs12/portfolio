@@ -8,6 +8,7 @@ export function AmbientAudioToggle() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
+  const oscsRef = useRef<OscillatorNode[]>([]);
   const sourceConnectedRef = useRef(false);
 
   const startSynthFallback = async () => {
@@ -25,12 +26,13 @@ export function AmbientAudioToggle() {
       filter.frequency.setValueAtTime(340, ctx.currentTime);
 
       const freqs = [65.41, 98.0, 146.83, 164.81];
-      freqs.forEach((f) => {
+      oscsRef.current = freqs.map((f) => {
         const osc = ctx.createOscillator();
         osc.type = "sine";
         osc.frequency.setValueAtTime(f, ctx.currentTime);
         osc.connect(filter);
         osc.start();
+        return osc;
       });
 
       filter.connect(masterGain);
@@ -108,6 +110,15 @@ export function AmbientAudioToggle() {
         audioRef.current.pause();
         audioRef.current = null;
       }
+      oscsRef.current.forEach((osc) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch {
+          // ignore already stopped
+        }
+      });
+      oscsRef.current = [];
       if (ctxRef.current) {
         ctxRef.current.close().catch(() => {});
       }

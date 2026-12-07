@@ -65,13 +65,14 @@ const HERO_SCENARIOS: SystemScenario[] = [
 export function HeroSystemDialogue() {
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [activeStep, setActiveStep] = useState(0);
+  const [paused, setPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scenario = HERO_SCENARIOS[scenarioIdx];
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (reduced || paused) return;
 
     const stepTimer = window.setInterval(() => {
       setActiveStep((prev) => {
@@ -84,7 +85,7 @@ export function HeroSystemDialogue() {
     }, 1200);
 
     return () => window.clearInterval(stepTimer);
-  }, []);
+  }, [paused]);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -100,6 +101,10 @@ export function HeroSystemDialogue() {
   return (
     <div
       ref={containerRef}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       className="border p-5 md:p-6"
       style={{
         borderColor: "var(--border)",
@@ -168,16 +173,18 @@ export function HeroSystemDialogue() {
           const isActive = activeStep === idx;
           const isPast = activeStep > idx;
           return (
-            <div
+            <button
               key={step.node + idx}
+              type="button"
               onClick={() => setActiveStep(idx)}
-              className={`flex cursor-pointer items-center justify-between border px-3 py-2 transition-all duration-300 ${
+              className={`flex w-full cursor-pointer items-center justify-between border px-3 py-2 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 isActive ? "dialogue-pulse" : ""
               }`}
               style={{
                 borderColor: isActive ? "var(--accent)" : "var(--border)",
                 backgroundColor: isActive ? "var(--bg-primary)" : "transparent",
                 opacity: isActive || isPast ? 1 : 0.45,
+                outlineColor: "var(--accent)",
               }}
             >
               <div className="flex items-center gap-3">
@@ -203,7 +210,7 @@ export function HeroSystemDialogue() {
               >
                 {step.protocol}
               </span>
-            </div>
+            </button>
           );
         })}
       </div>
