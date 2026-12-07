@@ -440,7 +440,21 @@ export function HomePage() {
 
           {/* Mobile Modern Horizontal Snap-Carousel */}
           <div className="lg:hidden">
-            <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4">
+            <div
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                const maxScroll = el.scrollWidth - el.clientWidth;
+                if (maxScroll <= 0) return;
+                const progress = Math.min(1, Math.max(0, el.scrollLeft / maxScroll));
+                setProjectProgress(progress);
+                const idx = Math.min(
+                  PROJECTS.length - 1,
+                  Math.round(progress * (PROJECTS.length - 1))
+                );
+                setActiveProject(PROJECTS[idx]);
+              }}
+              className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4"
+            >
               {PROJECTS.map((project) => (
                 <article
                   key={project.id}
@@ -566,7 +580,7 @@ export function HomePage() {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.22, ease: "easeOut" }}
                 >
-                  <div className="mb-4 [&_svg]:max-h-[195px] [&_svg]:w-full">
+                  <div className="mb-4 [&_svg]:max-h-[260px] [&_svg]:w-full">
                     <ProjectVisual projectId={activeProject.id} />
                   </div>
 
