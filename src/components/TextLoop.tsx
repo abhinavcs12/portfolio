@@ -113,7 +113,8 @@ export function TextLoop({
     if (!draggingRef.current) return;
     const dx = e.clientX - lastXRef.current;
     lastXRef.current = e.clientX;
-    offsetRef.current += dx * 1.4;
+    const multiplier = e.pointerType === "touch" ? 2.4 : 1.4;
+    offsetRef.current += dx * multiplier;
   };
 
   const handlePointerUp = () => {
