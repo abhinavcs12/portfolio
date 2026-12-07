@@ -107,7 +107,7 @@ export function DraggableMarquee() {
           className="font-mono-label inline-block -rotate-1 text-[11px] italic"
           style={{ color: "var(--accent)" }}
         >
-          I swear you can move it !! 👆
+          Yes, you can Move it Try !!
         </span>
       </div>
     </div>

@@ -62,7 +62,7 @@ function QuickPaletteToggle() {
     <button
       onClick={applyRandomPalette}
       aria-label="Switch to a random color palette"
-      className="font-mono-label fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs tracking-wider uppercase shadow-md backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+      className="font-mono-label fixed bottom-3 left-3 z-40 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] tracking-wider uppercase shadow-md backdrop-blur-md transition-transform hover:scale-105 active:scale-95 sm:bottom-5 sm:left-5 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
       style={{
         borderColor: "var(--border)",
         backgroundColor: "color-mix(in srgb, var(--bg-secondary) 92%, transparent)",

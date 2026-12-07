@@ -11,3 +11,10 @@
   height: auto;
   overflow: visible;
 }
+
+@media (max-width: 767px) {
+  .text-loop-svg {
+    width: 180%;
+    margin-left: -40%;
+  }
+}

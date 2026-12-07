@@ -178,8 +178,8 @@ export function HomePage() {
   }, []);
 
   return (
-    <div ref={pageRef}>
-      <main className="mx-auto max-w-7xl px-6 md:px-10">
+    <div ref={pageRef} className="overflow-x-hidden">
+      <main className="mx-auto max-w-7xl px-5 sm:px-6 md:px-10">
         {/* Chapter 01: Opening Hook (Hero) */}
         <section
           className="pt-24 pb-8 md:pt-28 md:pb-10"
@@ -218,7 +218,7 @@ export function HomePage() {
                   />
                 </svg> */}
               </div>
-              <h1 className="hero-reveal font-serif-editorial text-5xl leading-[1.02] font-normal tracking-tight sm:text-7xl">
+              <h1 className="hero-reveal font-serif-editorial text-4xl leading-[1.06] font-normal tracking-tight sm:text-7xl">
                 Hi, I&apos;m{" "}
                 <span className="relative inline-block italic" style={{ color: "var(--accent)" }}>
                   {showOops && (
@@ -309,7 +309,7 @@ export function HomePage() {
               className="font-mono-label inline-block -rotate-1 text-[11px] italic"
               style={{ color: "var(--accent)" }}
             >
-              I swear you can move it !! 👆
+              Yes, you can Move it Try !!
             </span>
           </div>
         </div>
@@ -438,7 +438,82 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="grid items-start gap-8 lg:grid-cols-[0.82fr_1.18fr]">
+          {/* Mobile Modern Horizontal Snap-Carousel */}
+          <div className="lg:hidden">
+            <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4">
+              {PROJECTS.map((project) => (
+                <article
+                  key={project.id}
+                  className="flex w-[86vw] max-w-sm shrink-0 snap-center flex-col justify-between border p-5"
+                  style={{
+                    borderColor: "var(--border)",
+                    backgroundColor: "var(--bg-secondary)",
+                  }}
+                >
+                  <div>
+                    <div className="mb-3 flex items-center justify-between">
+                      <span
+                        className="font-mono-label text-[10px] tracking-wider uppercase"
+                        style={{ color: "var(--accent)" }}
+                      >
+                        {project.number} · {project.subtitle}
+                      </span>
+                      <span
+                        className="font-mono-label text-[10px]"
+                        style={{ color: "var(--text-muted)" }}
+                      >
+                        {project.number} / 0{PROJECTS.length}
+                      </span>
+                    </div>
+
+                    <div className="mb-4 [&_svg]:max-h-[160px] [&_svg]:w-full">
+                      <ProjectVisual projectId={project.id} />
+                    </div>
+
+                    <h3 className="font-serif-editorial text-2xl leading-snug">
+                      {project.title}
+                    </h3>
+                    <p
+                      className="mt-2 line-clamp-3 text-xs leading-relaxed"
+                      style={{ color: "var(--text-muted)" }}
+                    >
+                      {project.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+                    <div className="flex flex-wrap gap-1">
+                      {project.stack.slice(0, 3).map((tech) => (
+                        <span
+                          key={tech}
+                          className="font-mono-label border px-2 py-0.5 text-[9.5px]"
+                          style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <Link
+                      to={`/projects/${project.id}`}
+                      className="font-mono-label inline-flex shrink-0 items-center gap-1 border px-3 py-1.5 text-[10px] uppercase"
+                      style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                    >
+                      Story <ArrowUpRight size={12} />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p
+              className="font-mono-label mt-1 text-center text-[10px] tracking-widest uppercase"
+              style={{ color: "var(--text-muted)" }}
+            >
+              ← Swipe to explore projects →
+            </p>
+          </div>
+
+          {/* Desktop Pinned Split Layout */}
+          <div className="hidden items-start gap-8 lg:grid lg:grid-cols-[0.82fr_1.18fr]">
             <div className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
               {PROJECTS.map((project) => {
                 const isActive = activeProject.id === project.id;
