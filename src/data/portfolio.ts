@@ -42,7 +42,7 @@ export const PROFILE = {
   identity: "AI Engineer · Backend Developer · India",
   heroHeadline: "Hi, I'm Abhinav. I build AI systems and backend software.",
   heroSubheadline:
-    "I work on the engineering behind AI applications — from retrieval and LLM workflows to APIs, data pipelines, and the systems that support them.",
+    "I like understanding how things work under the hood, solving the problems that come with building them, and making sure everything works reliably beyond the prototype.",
   about: [
     "I'm Abhinav, an AI Engineer working across backend development, Generative AI, and data systems.",
     "Most of my work involves taking a problem beyond the prototype stage. That means understanding the data, designing the backend, choosing the right approach, and making sure the system behaves reliably once it is in use.",

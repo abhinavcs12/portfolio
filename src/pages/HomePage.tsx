@@ -51,7 +51,17 @@ export function HomePage() {
   const [walkthroughStep, setWalkthroughStep] = useState(0);
   const [typedName, setTypedName] = useState("");
   const [showOops, setShowOops] = useState(false);
+  const [isBelowLg, setIsBelowLg] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 1023px)").matches : false
+  );
   const pageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const onChange = (e: MediaQueryListEvent) => setIsBelowLg(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -438,8 +448,9 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Mobile Modern Horizontal Snap-Carousel */}
-          <div className="lg:hidden">
+          {/* Mobile Modern Horizontal Snap-Carousel (mounted only below lg) */}
+          {isBelowLg ? (
+          <div>
             <div
               onScroll={(e) => {
                 const el = e.currentTarget;
@@ -525,9 +536,9 @@ export function HomePage() {
               ← Swipe to explore projects →
             </p>
           </div>
-
-          {/* Desktop Pinned Split Layout */}
-          <div className="hidden items-start gap-8 lg:grid lg:grid-cols-[0.82fr_1.18fr]">
+          ) : (
+          /* Desktop Pinned Split Layout (mounted only at lg+) */
+          <div className="grid items-start gap-8 lg:grid-cols-[0.82fr_1.18fr]">
             <div className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
               {PROJECTS.map((project) => {
                 const isActive = activeProject.id === project.id;
@@ -618,6 +629,7 @@ export function HomePage() {
               </div>
             </div>
           </div>
+          )}
         </section>
 
         {/* Chapter 04: The Evolution (Scroll-Drawn Timeline + Philosophy) */}

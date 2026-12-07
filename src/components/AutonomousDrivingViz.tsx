@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 // Smooth (tangent-continuous) path that weaves between the obstacles
 const PATH_D =
@@ -47,6 +47,8 @@ function rayRect(
 }
 
 export function AutonomousDrivingViz() {
+  const uid = useId().replace(/:/g, "");
+  const svgRef = useRef<SVGSVGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const carRef = useRef<SVGGElement>(null);
   const rayRefs = useRef<(SVGLineElement | null)[]>([]);
@@ -55,14 +57,28 @@ export function AutonomousDrivingViz() {
 
   useEffect(() => {
     const path = pathRef.current;
-    if (!path) return;
+    const svg = svgRef.current;
+    if (!path || !svg) return;
 
     const total = path.getTotalLength();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     let raf = 0;
+    let isVisible = true;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(svg);
 
     const frame = (now: number) => {
+      if (!isVisible) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const progress = reduceMotion ? 0.12 : ((now - start) % LAP_MS) / LAP_MS;
       const s = progress * total;
 
@@ -127,11 +143,15 @@ export function AutonomousDrivingViz() {
     };
 
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
   }, []);
 
   return (
     <svg
+      ref={svgRef}
       viewBox="0 0 480 220"
       className="h-auto w-full border"
       style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-primary)" }}
@@ -139,10 +159,10 @@ export function AutonomousDrivingViz() {
       aria-hidden="true"
     >
       <defs>
-        <pattern id="av-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+        <pattern id={`av-grid-${uid}`} width="16" height="16" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="0.8" fill="var(--border)" />
         </pattern>
-        <filter id="av-glow" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={`av-glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="2" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
@@ -151,7 +171,7 @@ export function AutonomousDrivingViz() {
         </filter>
       </defs>
 
-      <rect width="480" height="220" fill="url(#av-grid)" />
+      <rect width="480" height="220" fill={`url(#av-grid-${uid})`} />
       <rect x="16" y="28" width="448" height="160" fill="var(--bg-secondary)" opacity="0.35" />
       <path d="M16 28 H464 M16 188 H464" stroke="var(--border)" strokeWidth="1.5" />
       <path d="M16 108 H464" stroke="var(--border)" strokeDasharray="10 10" opacity="0.4" />
@@ -185,13 +205,13 @@ export function AutonomousDrivingViz() {
 
       <path
         ref={pathRef}
-        id="drive-course"
+        id={`drive-course-${uid}`}
         d={PATH_D}
         stroke="var(--accent)"
         strokeWidth="1.6"
         strokeDasharray="6 6"
         className="path-dash"
-        filter="url(#av-glow)"
+        filter={`url(#av-glow-${uid})`}
       />
 
       <circle cx="32" cy="108" r="3.5" fill="var(--accent)" />

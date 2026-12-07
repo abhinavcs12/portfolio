@@ -12,7 +12,14 @@ const GREETINGS = [
 export function BootPreloader() {
   const [visible, setVisible] = useState(() => {
     if (typeof window === "undefined") return false;
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
+    if (sessionStorage.getItem("boot-preloader-seen")) {
+      return false;
+    }
+    sessionStorage.setItem("boot-preloader-seen", "1");
+    return true;
   });
   const [index, setIndex] = useState(0);
 

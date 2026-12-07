@@ -2,15 +2,26 @@ import { useEffect, useMemo, useRef } from "react";
 
 export function TextFlip() {
   const words = useMemo(
-    () => [
-      "AI systems.",
-      "Backend Software.",
-      "Eval harnesses.",
-      "Data pipelines.",
-      "AI systems.",
-    ],
+    () =>  [
+  "Production AI Applications.",
+  "Intelligent Backend Systems.",
+  "AI-powered Workflows.",
+  "Search & Retrieval Systems.",
+  "Data Infrastructure.",
+],
     []
   );
+// export function TextFlip() {
+//   const words = useMemo(
+//     () => [
+//       "AI systems.",
+//       "Backend Software.",
+//       "Eval harnesses.",
+//       "Data pipelines.",
+//       "AI systems.",
+//     ],
+//     []
+//   );
 
   const tallestRef = useRef<HTMLDivElement>(null);
 
