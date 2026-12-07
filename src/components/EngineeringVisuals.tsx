@@ -766,9 +766,9 @@ export function AutonomousDrivingSVG() {
         <line x1="14" y1="0" x2="76" y2="0" stroke="var(--accent)" strokeWidth="1.2" opacity="0.3" className="lidar-ray" />
         <line x1="14" y1="0" x2="72" y2="10" stroke="var(--accent)" strokeWidth="1.1" opacity="0.3" className="lidar-ray" />
         <line x1="14" y1="0" x2="62" y2="28" stroke="var(--accent)" strokeWidth="1.1" opacity="0.3" className="lidar-ray" />
-        <rect x="-14" y="-10" width="28" height="20" rx="3" fill="var(--text-primary)" />
-        <circle cx="8" cy="-5" r="1.5" fill="var(--accent)" />
-        <circle cx="8" cy="5" r="1.5" fill="var(--accent)" />
+        <rect x="-14" y="-10" width="28" height="20" rx="3" fill="var(--text-primary)" stroke="var(--bg-primary)" strokeWidth="1.5" />
+        <circle cx="8" cy="-5" r="2" fill="#0A0A0A" />
+        <circle cx="8" cy="5" r="2" fill="#0A0A0A" />
       </g>
 
       <text x="16" y="205" fill="var(--text-muted)" className="font-mono-label text-[8px]">

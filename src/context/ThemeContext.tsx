@@ -17,7 +17,7 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(() => {
-    const saved = localStorage.getItem("portfolio-theme-v4") as ThemeId | null;
+    const saved = localStorage.getItem("portfolio-theme-v5") as ThemeId | null;
     if (saved && ["ivory", "dark", "sage"].includes(saved)) {
       return saved;
     }
@@ -28,7 +28,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.remove("theme-ivory", "theme-dark", "theme-sage");
     root.classList.add(`theme-${theme}`);
-    localStorage.setItem("portfolio-theme-v4", theme);
+    localStorage.setItem("portfolio-theme-v5", theme);
   }, [theme]);
 
   const setTheme = (nextTheme: ThemeId) => {

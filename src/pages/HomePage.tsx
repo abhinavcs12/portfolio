@@ -178,7 +178,7 @@ export function HomePage() {
   }, []);
 
   return (
-    <div ref={pageRef} className="overflow-x-hidden">
+    <div ref={pageRef} className="overflow-x-clip">
       <main className="mx-auto max-w-7xl px-5 sm:px-6 md:px-10">
         {/* Chapter 01: Opening Hook (Hero) */}
         <section
@@ -579,12 +579,6 @@ export function HomePage() {
                   >
                     {activeProject.summary}
                   </p>
-
-                  <ul className="mt-3 space-y-1 text-xs">
-                    {activeProject.highlights.slice(0, 3).map((h) => (
-                      <li key={h}>— {h}</li>
-                    ))}
-                  </ul>
                 </motion.div>
               </AnimatePresence>
 

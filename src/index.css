@@ -2,14 +2,14 @@
 
 :root,
 .theme-ivory {
-  --bg-primary: #f4f1ea;
-  --bg-secondary: #eae5da;
-  --text-primary: #1c201b;
-  --text-muted: #5a5e57;
-  --accent: #b85d43;
-  --border: #d6d1c6;
-  --svg-node: #eae5da;
-  --svg-stroke: #b85d43;
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #141414;
+  --text-primary: #f5f5f5;
+  --text-muted: #9a9a9a;
+  --accent: #ffffff;
+  --border: rgba(255, 255, 255, 0.14);
+  --svg-node: #141414;
+  --svg-stroke: #ffffff;
 }
 
 .theme-dark {
