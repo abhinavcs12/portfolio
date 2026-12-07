@@ -49,7 +49,7 @@ export function TextFlip() {
   return (
     <span
       ref={tallestRef}
-      className="inline-flex flex-col overflow-hidden align-bottom italic"
+      className="inline-flex max-w-full flex-col overflow-hidden align-bottom text-[0.82em] italic sm:text-[1em]"
       style={{ color: "#2E5E54" }}
     >
       {words.map((word, index) => (
