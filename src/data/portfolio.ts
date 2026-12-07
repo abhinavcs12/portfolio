@@ -42,21 +42,20 @@ export const PROFILE = {
   identity: "AI Engineer · Backend Developer · India",
   heroHeadline: "Hi, I'm Abhinav. I build AI systems and backend software.",
   heroSubheadline:
-    "I like understanding how things work under the hood, solving the problems that come with building them, and making sure everything works reliably beyond the prototype.",
+    "I work on the unglamorous parts of AI apps: retrieval, LLM orchestration, FastAPI services, and the data pipelines that keep them from breaking.",
   about: [
-    "I'm Abhinav, an AI Engineer working across backend development, Generative AI, and data systems.",
-    "Most of my work involves taking a problem beyond the prototype stage. That means understanding the data, designing the backend, choosing the right approach, and making sure the system behaves reliably once it is in use.",
-    "I've worked on RAG applications, LLM orchestration, semantic retrieval, FastAPI services, ETL pipelines, and enterprise analytics. I enjoy working across these layers because the interesting engineering problems often sit between them.",
+    "I'm Abhinav. Most of my work sits between Generative AI, backend services, and data infrastructure, because that's where things usually break.",
+    "Getting a demo to work in a notebook takes an afternoon; getting it to behave reliably for a thousand real users takes actual engineering. That means cleaning up the upstream data, locking down access control, cutting token costs when queries spike, and writing validation so the model can't do something stupid in production.",
   ],
   philosophy:
-    "I care about how a system works, not just whether a demo works. I prefer explicit validation, controlled access, predictable behaviour, and architecture that can be maintained as requirements change.",
+    "I care about whether a system holds up under real traffic, not whether a demo looks slick. Give me explicit validation, strict access control, and predictable latency over magic.",
   education: {
-    degree: "B.Tech, Computer Science — AI & ML",
+    degree: "B.Tech, Computer Science (AI & ML)",
     institution: "University of Petroleum and Energy Studies (UPES), Dehradun",
     period: "2020 – 2024",
   },
   interests:
-    "Currently exploring AI system design, backend architecture, and practical applications of LLMs.",
+    "Right now I'm spending time on AI system design, backend architecture, and practical eval harnesses.",
   links: {
     email: "abhinavkushwaha.610@gmail.com",
     linkedin: "https://www.linkedin.com/in/abhinavkushwaha610/",
@@ -70,7 +69,7 @@ export const SCALABLE_AI_WALKTHROUGH: WalkthroughStep[] = [
     label: "01 / API & Multi-Modal Entry",
     title: "Clean service boundaries before inference.",
     description:
-      "Whether handling text queries, tool-calling agents, or video/audio streams, requests enter through typed FastAPI gateways with authentication, rate limiting, and schema validation.",
+      "Text queries, tool-calling agents, and video or audio streams all hit a typed FastAPI gateway first. Auth, rate limits, and schema checks happen there before anything touches a model.",
     layerTag: "Gateway & Routing",
   },
   {
@@ -78,7 +77,7 @@ export const SCALABLE_AI_WALKTHROUGH: WalkthroughStep[] = [
     label: "02 / Retrieval, Memory & Caching",
     title: "Ground the model and cut redundant latency.",
     description:
-      "Redis handles fast-path caching for repeated workloads while vector stores (Qdrant) and structured indexes retrieve only the exact context needed—keeping token usage and p95 latency predictable.",
+      "Redis catches repeat queries in milliseconds. On a miss, Qdrant pulls only the exact schema or context needed so prompts stay small and p95 latency stays predictable.",
     layerTag: "Context & Performance",
   },
   {
@@ -86,7 +85,7 @@ export const SCALABLE_AI_WALKTHROUGH: WalkthroughStep[] = [
     label: "03 / Agents, Guardrails & Evals",
     title: "Explicit validation and continuous eval harnesses.",
     description:
-      "Model outputs are never trusted blindly. Structured outputs pass through deterministic AST/schema checks, role-based access control, and offline eval harnesses measuring accuracy, hallucination rate, and cost per request.",
+      "I don't trust raw model output. Structured responses go through AST or schema checks, role-based access control, and offline evals tracking accuracy, drift, and cost per request.",
     layerTag: "Evals & Guardrails",
   },
   {
@@ -94,7 +93,7 @@ export const SCALABLE_AI_WALKTHROUGH: WalkthroughStep[] = [
     label: "04 / Data Pipelines & Observability",
     title: "Systems stay accurate when data stays fresh.",
     description:
-      "Automated ETL workflows (Apache Airflow) sync upstream operational data into analytics engines (Elasticsearch, PostgreSQL), paired with latency/error telemetry so regressions are caught early.",
+      "Automated Airflow ETL jobs sync upstream operational tables into Elasticsearch and PostgreSQL, paired with latency and error telemetry so regressions show up early.",
     layerTag: "Data & Telemetry",
   },
 ];
@@ -103,16 +102,15 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: "dealer360",
     number: "01",
-    title: "Dealer360 — Natural Language Analytics",
+    title: "Dealer360: Natural Language Analytics",
     subtitle: "Enterprise AI · RAG · Analytics",
     summary:
-      "Worked on a natural-language analytics system that helps dealership teams explore business data through conversational queries. The system uses retrieval and LLM-based query generation to translate user questions into Elasticsearch queries.",
+      "A conversational analytics system for dealership teams. It retrieves metric definitions from Qdrant, generates Elasticsearch DSL via AWS Bedrock, and enforces strict role-based access before running anything.",
     highlights: [
-      "RAG pipeline for retrieving relevant business context.",
-      "LLM orchestration using AWS Bedrock and LangChain.",
-      "Elasticsearch query generation and validation.",
-      "Access control based on user roles.",
-      "Backend services and caching for query execution.",
+      "Semantic retrieval over 250+ KPI definitions in Qdrant.",
+      "Model routing between Claude-3-Sonnet and Opus to cut token cost.",
+      "AST query validation with 7-level organizational RBAC.",
+      "Redis caching and Airflow incremental ETL from Salesforce CRM.",
     ],
     stack: [
       "Python",
@@ -126,21 +124,21 @@ export const PROJECTS: ProjectItem[] = [
     featured: true,
     story: {
       origin:
-        "Business teams across regional dealerships needed answers from operational metrics without waiting days for manual SQL or dashboard requests.",
+        "Regional dealership teams were waiting 2 to 3 days for manual metric requests whenever they needed a number that wasn't on a static dashboard.",
       need:
-        "Traditional BI dashboards couldn't anticipate ad-hoc questions, while letting an LLM write raw database queries directly posed serious security and accuracy risks.",
+        "Static BI couldn't cover ad-hoc questions, yet letting an LLM fire raw queries straight at Elasticsearch is a security and accuracy nightmare.",
       responsibility:
-        "Owned the end-to-end RAG backend, Qdrant schema indexing, FastAPI service layer, AST query validation, 7-level RBAC enforcement, Redis caching, and Airflow ETL pipeline optimization.",
+        "I owned the RAG backend, Qdrant schema indexing, FastAPI service layer, AST query validator, 7-level RBAC enforcement, Redis caching, and Airflow ETL optimization.",
       challenges:
-        "Balancing response latency and token cost across 250+ dynamic KPIs while guaranteeing zero-trust query safety across 7 organizational levels.",
+        "Keeping latency and token costs down across 250+ dynamic KPIs while guaranteeing a user in one region could never query another region's data.",
       architecture: [
-        "Indexed business metric definitions and schema context inside Qdrant for semantic retrieval.",
-        "Orchestrated prompt context and model routing (Claude-3-Sonnet for simple queries, Claude-3-Opus for complex analysis) via LangChain and AWS Bedrock.",
-        "Built deterministic AST query validation and 7-level RBAC enforcement before executing anything on Elasticsearch.",
-        "Added Redis caching and Airflow watermark-based incremental data syncs from Salesforce CRM to keep latency low and metrics current.",
+        "Indexed 250+ metric definitions and schema context in Qdrant for semantic retrieval.",
+        "Built a model router in LangChain and AWS Bedrock: Claude-3-Sonnet for simple lookups, Claude-3-Opus for complex multi-step analysis.",
+        "Wrote an AST-based query validator that inspects generated Elasticsearch DSL and injects 7-level RBAC filters before execution.",
+        "Added Redis caching for repeat queries and automated Airflow watermark-based ETL loads from Salesforce CRM.",
       ],
       impact:
-        "Eliminated 2–3 day manual metric request workflows—serving 1,000+ users, 500+ daily queries, 85% self-service adoption in 4 months, and 40% lower average token cost.",
+        "Replaced 2 to 3 day manual reporting workflows; reached 1,000+ users, 500+ daily queries, 85% self-service adoption in 4 months, and a 40% drop in average token cost.",
     },
   },
   {
@@ -149,58 +147,56 @@ export const PROJECTS: ProjectItem[] = [
     title: "Vehicle Classification & Threat Detection",
     subtitle: "IBM Internship · Computer Vision",
     summary:
-      "Worked on computer vision applications for vehicle classification and indoor security monitoring. The vehicle classification component identified vehicle categories from traffic footage. A separate module focused on detecting potential security threats indoors.",
+      "Two separate computer vision systems built during my IBM internship: one classifies traffic streams (LMV, SMV, Mid-Trucks) for toll counting, and the other flags indoor security threats with automated alerts.",
     highlights: [
-      "Vehicle classification from traffic footage.",
-      "Classification across LMV, SMV, and mid-truck categories.",
-      "Indoor threat detection with automated alerts.",
+      "Traffic-stream classification across LMV, SMV, and Mid-Trucks.",
+      "Indoor security module detecting crowd violence and weapons.",
     ],
     stack: ["Python", "Computer Vision", "Machine Learning"],
     story: {
       origin:
-        "During my internship at IBM, I worked on two distinct real-world computer vision systems operating on live video streams.",
+        "During my internship at IBM, I built two independent vision pipelines working on live camera feeds.",
       need:
-        "Highway toll systems needed automated vehicle categorization (LMV, SMV, Mid-Truck) for accurate counting and pricing, while indoor facilities needed proactive detection of security threats rather than passive recording.",
+        "Toll systems needed automated vehicle categorization for counting and pricing, while indoor security teams needed active alerts for threats instead of passive footage.",
       responsibility:
-        "Developed both the traffic-stream vehicle classification model and the indoor security threat detection module with automated alerting.",
+        "Developed both the traffic-stream vehicle classification model and the indoor threat detection module with automated alerting.",
       challenges:
-        "Maintaining reliable classification accuracy across varying vehicle sizes and camera angles while keeping indoor threat detection responsive.",
+        "Keeping classification steady across changing lighting and camera angles while avoiding false alarms in crowded indoor frames.",
       architecture: [
-        "Built a traffic-stream classification pipeline to distinguish LMV, SMV, and Mid-Truck classes reliably across varying lighting and frame angles.",
-        "Developed an independent indoor surveillance inference module focused on identifying crowd violence and weapon threats with automated alerts.",
+        "Trained a traffic-stream classifier distinguishing LMV, SMV, and Mid-Trucks from live video.",
+        "Built a separate indoor surveillance module that flags crowd violence or weapon threats and fires automated alerts.",
       ],
       impact:
-        "Achieved 92% classification accuracy on traffic streams and delivered an automated indoor threat alerting module.",
+        "Hit 92% classification accuracy on traffic streams and delivered a working indoor threat alerting pipeline.",
     },
   },
   {
     id: "autonomous-driving",
     number: "03",
     title: "Autonomous Driving Simulation",
-    subtitle: "Academic Project · Unity & ML",
+    subtitle: "Capstone · Unity & ML",
     summary:
-      "Developed a self-driving car simulation in Unity. The project explored autonomous navigation, pathfinding, and collision avoidance in a simulated environment.",
+      "A self-driving car simulation in Unity. The agent reads surrounding obstacles through directional raycast sensors and learns collision-free pathfinding in a physics environment.",
     highlights: [
-      "Autonomous navigation.",
-      "Collision avoidance.",
-      "Pathfinding in a simulated environment.",
+      "Autonomous navigation across multi-obstacle courses.",
+      "Raycast sensor perception and collision avoidance.",
     ],
     stack: ["Unity", "Machine Learning"],
     story: {
       origin:
-        "As my B.Tech capstone project, I wanted to understand how embodied agents perceive an environment and make steering decisions in real time.",
+        "For my B.Tech capstone, I wanted to see how an agent learns to steer from raw spatial sensor feedback rather than hardcoded rules.",
       need:
-        "Testing navigation algorithms safely requires a controllable physics environment where sensor inputs, obstacles, and reward signals can be iterated rapidly.",
+        "Testing pathfinding and collision avoidance safely requires a physics sandbox where you can iterate on obstacles and reward signals fast.",
       responsibility:
-        "Designed the Unity simulation courses, sensor feedback setup, and ML training loop for autonomous navigation and collision avoidance.",
+        "Built the Unity courses, wired the directional raycast sensors, and tuned the ML training loop.",
       challenges:
-        "Tuning obstacle avoidance and pathfinding efficiency across complex simulated physics courses without erratic steering.",
+        "Stop-and-go oscillations near tight corners; tuning the sensor range and reward penalties took most of the iteration time.",
       architecture: [
-        "Constructed multi-obstacle driving courses inside Unity Engine with simulated physics.",
-        "Equipped the vehicle agent with directional raycast sensors to perceive surrounding obstacles and train collision-free pathfinding.",
+        "Constructed multi-obstacle driving courses in Unity Engine with simulated physics.",
+        "Attached directional raycast sensors to the vehicle so the ML model could steer around obstacles in real time.",
       ],
       impact:
-        "Achieved reliable autonomous navigation and collision avoidance across complex simulated courses.",
+        "Got the agent navigating complex simulated courses reliably without clipping obstacles.",
     },
   },
   {
@@ -209,28 +205,27 @@ export const PROJECTS: ProjectItem[] = [
     title: "Bio-Acoustic Emotion Detection",
     subtitle: "Audio ML · Signal Processing",
     summary:
-      "Explored emotion recognition from audio across humans and different animal species. The project used audio feature extraction to study vocal patterns without relying on spoken language.",
+      "Emotion classification purely from raw audio across humans, dogs, cats, and birds. Uses Librosa and FFT spectral features so it doesn't depend on spoken words.",
     highlights: [
-      "Audio analysis across humans, dogs, cats, and birds.",
-      "Spectral feature extraction.",
-      "Classification using machine learning.",
+      "Cross-species vocal analysis (humans, dogs, cats, birds).",
+      "FFT spectral feature extraction with Scikit-learn.",
     ],
     stack: ["Python", "Librosa", "Scikit-learn", "FFT"],
     story: {
       origin:
-        "Most speech emotion models depend on transcribed words. I wanted to explore whether raw acoustic physics alone carries enough signal to classify emotional states across species.",
+        "Most emotion models cheat by transcribing speech first. I wanted to test whether raw acoustic physics alone carries enough signal to classify emotional states.",
       need:
-        "Removing linguistic dependence allows emotion analysis to work across languages—and even across non-human vocalizations like dogs, cats, and birds.",
+        "Dropping language dependence lets the same pipeline work across languages, and even across non-human vocalizations.",
       responsibility:
-        "Built the audio preprocessing, FFT spectral feature extraction pipeline, and KNN classification workflow in Python.",
+        "Built the audio preprocessing, FFT feature extraction, and Scikit-learn KNN classification pipeline in Python.",
       challenges:
-        "Extracting consistent spectral features across species with vastly different frequency ranges and vocal characteristics.",
+        "Humans, dogs, cats, and birds sit in completely different frequency bands, so normalizing spectral features without losing signal was tricky.",
       architecture: [
-        "Processed raw audio waveforms using Librosa and Fast Fourier Transform (FFT) to extract spectral and frequency-domain features.",
-        "Trained Scikit-learn KNN classifiers on those acoustic signatures to distinguish emotional states purely from sound.",
+        "Extracted spectral and frequency-domain features from raw audio using Librosa and Fast Fourier Transform (FFT).",
+        "Trained KNN classifiers in Scikit-learn on those acoustic signatures.",
       ],
       impact:
-        "Validated that frequency-domain feature extraction can classify emotional states across humans, dogs, cats, and birds without linguistic dependence.",
+        "Showed that frequency-domain features alone can separate emotional states across four species without any text.",
     },
   },
 ];
@@ -242,7 +237,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: "Mumbai, India",
     period: "Dec 2024 – Present",
     focus:
-      "Work across AI applications, backend services, and data infrastructure. Recent work includes RAG systems, LLM orchestration, FastAPI services, and data pipelines using Airflow and Elasticsearch.",
+      "Building production AI systems, RAG pipelines, LLM orchestration, FastAPI backends, and Airflow/Elasticsearch data infrastructure.",
   },
   {
     organization: "IBM",
@@ -250,11 +245,11 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: "Remote",
     period: "Jan 2024 – Jun 2024",
     focus:
-      "Worked on computer vision applications for vehicle classification and indoor security threat detection.",
+      "Built computer vision models for traffic vehicle classification and indoor security threat detection.",
   },
   {
     organization: "UPES",
-    role: "B.Tech, Computer Science — AI & ML",
+    role: "B.Tech, Computer Science (AI & ML)",
     location: "Dehradun, India",
     period: "Jul 2020 – Jul 2024",
     focus: "Computer Science with specialization in Artificial Intelligence & Machine Learning.",
@@ -288,5 +283,5 @@ export const TOOLKIT: Record<string, string[]> = {
 export const CONTACT_COPY = {
   heading: "Have a project or an interesting problem to discuss?",
   subtext:
-    "I'm always open to connecting with people working on interesting engineering problems.",
+    "I'm always open to talking with people building real systems.",
 };
